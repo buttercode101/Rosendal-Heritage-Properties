@@ -7,8 +7,17 @@ const errors = [];
 try {
   const page = await browser.newPage({viewport:{width:1440,height:1000},deviceScaleFactor:1});
   page.on("pageerror", e => { errors.push(e.message); console.log("PAGEERROR:",e.stack||e.message); });
+  async function assertUniqueIds(label) {
+    const duplicates = await page.evaluate(() => {
+      const counts = new Map();
+      document.querySelectorAll("[id]").forEach(el => counts.set(el.id, (counts.get(el.id) || 0) + 1));
+      return [...counts.entries()].filter(([,count]) => count > 1).map(([id]) => id);
+    });
+    assert.deepEqual(duplicates, [], label + " has unique element IDs");
+  }
   await page.goto(base, {waitUntil:"networkidle",timeout:60000});
   assert.match(await page.title(), /Rosendal Heritage Properties/);
+  await assertUniqueIds("homepage");
   const desktopOverflow = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth);
   assert.equal(desktopOverflow,false,"desktop page has no horizontal overflow");
   await page.screenshot({path:"artifacts/rosendal-desktop.png",fullPage:true});
@@ -24,6 +33,7 @@ try {
 
   await page.goto(base + "/stays/the-bank",{waitUntil:"networkidle"});
   assert.match(await page.title(),/The Bank/);
+  await assertUniqueIds("property detail");
   assert.ok(await page.getByText("Built in 1911",{exact:false}).count());
 
   await page.goto(base,{waitUntil:"networkidle"});
@@ -50,6 +60,7 @@ try {
 
   await page.goto(base+"/enquire?house=The%20Bank&arrival="+addDays(3)+"&departure="+addDays(5)+"&guests=2&ideas=Wine%20bar&trip=aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",{waitUntil:"networkidle"});
   assert.equal(await page.locator("#enquirymodal").evaluate(el=>el.classList.contains("open")),true,"direct enquiry URL opens the form");
+  await assertUniqueIds("enquiry modal");
   assert.equal(await page.locator("#house").inputValue(),"The Bank","direct enquiry preselects house");
   assert.equal(await page.locator("#arrival").inputValue(),addDays(3),"direct enquiry preloads arrival");
   assert.equal(await page.locator("#departure").inputValue(),addDays(5),"direct enquiry preloads departure");
@@ -61,6 +72,8 @@ try {
 
   await page.goto(base+"/plan?house=The%20Bank&arrival="+addDays(3)+"&departure="+addDays(5)+"&guests=2&idea=Wine%20bar&idea=Art%20and%20gallery",{waitUntil:"networkidle"});
   assert.equal(await page.locator("#planoutput").isVisible(),true,"shareable plan URL rebuilds the itinerary");
+  assert.equal(await page.locator("#planparty").innerText(),"2 guests","planner renders the party size separately from the guest selector");
+  await assertUniqueIds("planner");
   assert.equal(await page.locator("#planstay").innerText(),"The Bank","shareable plan retains the selected house");
   assert.match(await page.locator("#planexplorenote").innerText(),/Wine bar.*Art and gallery/,"shareable plan retains selected interests");
   assert.equal(await page.locator("#enquirymodal").evaluate(el=>el.classList.contains("open")),false,"shared itinerary does not open an enquiry prematurely");
@@ -98,6 +111,7 @@ try {
 
   await page.goto(base+"/operations",{waitUntil:"networkidle"});
   assert.match(await page.title(),/Field Office/,"standalone host operations application");
+  await assertUniqueIds("Field Office");
   assert.equal(await page.locator("#loginview").isVisible(),true,"host login shown before authentication");
   assert.equal(await page.locator("#app").isVisible(),false,"operational data hidden before authentication");
   for (const id of ["page-overview","page-enquiries","page-tasks","page-guestrequests","page-journeys","page-properties","page-experiences","page-activity"]) {
