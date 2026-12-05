@@ -263,11 +263,11 @@ try {
     const uiJourneyCard = page.locator("#journeycards .record").filter({ hasText: "UI QA Guest" });
     await uiJourneyCard.locator("select").selectOption("completed");
     await uiJourneyCard.locator("button").click();
-    await page.waitForFunction(() => { const card = [...document.querySelectorAll("#journeycards .record")].find(el => el.textContent.includes("UI QA Guest")); return card?.querySelector("select")?.value === "completed"; }, null, { timeout: 10000 });
-    assert.match(await page.locator("#journeylink").innerText(), /Guest access revoked/, "the last-issued link is clearly marked inactive");
+    await page.waitForFunction(() => document.querySelector("#journeylink")?.textContent.includes("Guest access revoked"), null, { timeout: 10000 });
     const uiJourneyToken = uiJourneyUrl.split("/").pop();
-    assert.equal(await request("/api/platform/guest-journeys/" + uiJourneyToken).then(r => r.status), 410, "closed guest journey revokes portal access");
+    assert.equal((await request("/api/platform/guest-journeys/" + uiJourneyToken)).status, 410, "closed guest journey revokes portal access");
     assert.equal((await request("/api/platform/guest-journeys/" + uiJourneyToken + "/requests", { method: "POST", body: { type: "question", message: "A closed journey must not accept requests." } })).status, 410, "closed guest journey cannot receive new requests");
+    await page.waitForFunction(() => { const card = [...document.querySelectorAll("#journeycards .record")].find(el => el.textContent.includes("UI QA Guest")); return !!card && !card.querySelector("a"); }, null, { timeout: 10000 });
     assert.equal(await page.locator("#journeycards .record").filter({ hasText: "UI QA Guest" }).locator("a").count(), 0, "closed journey link is hidden from the host register");
 
     await page.locator('[data-tab="properties"]').click();
