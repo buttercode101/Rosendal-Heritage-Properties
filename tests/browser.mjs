@@ -58,6 +58,17 @@ try {
   await page.keyboard.press("Escape");
   assert.equal(await page.locator("#enquirymodal").evaluate(el=>el.classList.contains("open")),false,"Escape closes enquiry modal");
 
+  await page.goto(base+"/plan?house=The%20Bank&arrival="+addDays(3)+"&departure="+addDays(5)+"&guests=2&idea=Wine%20bar&idea=Art%20and%20gallery",{waitUntil:"networkidle"});
+  assert.equal(await page.locator("#planoutput").isVisible(),true,"shareable plan URL rebuilds the itinerary");
+  assert.equal(await page.locator("#planstay").innerText(),"The Bank","shareable plan retains the selected house");
+  assert.match(await page.locator("#planexplorenote").innerText(),/Wine bar.*Art and gallery/,"shareable plan retains selected interests");
+  assert.equal(await page.locator("#enquirymodal").evaluate(el=>el.classList.contains("open")),false,"shared itinerary does not open an enquiry prematurely");
+  await page.locator("#continueplan").click();
+  assert.equal(await page.locator("#enquirymodal").evaluate(el=>el.classList.contains("open")),true,"shared itinerary can continue to enquiry");
+  assert.equal(await page.locator("#house").inputValue(),"The Bank","shared itinerary preselects house");
+  assert.match(await page.locator("#message").inputValue(),/Wine bar.*Art and gallery/,"shared itinerary notes transfer to enquiry");
+  await page.locator("#modalclose").click();
+
   await page.setViewportSize({width:1120,height:900});
   await page.goto(base,{waitUntil:"networkidle"});
   assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth),false,"1120px layout has no horizontal overflow");
