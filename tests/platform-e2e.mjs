@@ -276,9 +276,11 @@ try {
     await page.locator('[data-tab="experiences"]').click();
     assert.ok(await page.locator("#experiencecards .record").filter({ hasText: "Local QA tasting" }).count());
 
+    const latestAudit = await request("/api/platform/audit", { headers: auth });
+    const expectedAuditRows = latestAudit.data.events.length;
     await page.locator('[data-tab="activity"]').click();
-    await page.waitForFunction(() => document.querySelectorAll("#auditrows tr").length >= 8, { timeout: 10000 });
-    assert.ok(await page.locator("#auditrows tr").count() >= 8, "activity history is visible to hosts");
+    await page.waitForFunction(count => document.querySelectorAll("#auditrows tr").length === count, expectedAuditRows, { timeout: 10000 });
+    assert.equal(await page.locator("#auditrows tr").count(), expectedAuditRows, "activity history renders each audit event exactly once");
 
     for (const width of [1120, 768, 390, 375, 320]) {
       await page.setViewportSize({ width, height: 900 });
