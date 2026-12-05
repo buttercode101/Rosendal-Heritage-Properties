@@ -1,0 +1,77 @@
+import assert from "node:assert/strict";
+
+const base = process.env.PREVIEW_URL || "https://rosendal-heritage-platform.buttercoder-dev.workers.dev";
+async function get(path) {
+  const response = await fetch(base + path, { redirect: "follow" });
+  return { response, text: await response.text() };
+}
+const health = await get("/api/health");
+assert.equal(health.response.status, 200, "health endpoint");
+assert.equal(JSON.parse(health.text).service, "rosendal-heritage-properties");
+assert.equal(JSON.parse(health.text).storage.enquiries, true);
+assert.equal(JSON.parse(health.text).storage.media, true);
+
+const properties = await get("/api/properties");
+assert.equal(properties.response.status, 200);
+const list = JSON.parse(properties.text).properties;
+assert.equal(list.length, 6, "six published stays");
+assert.deepEqual(list.map(x => x.slug), ["post-office","the-bank","field-cabin","heita-house","nagmaal-house","black-swan"]);
+
+const home = await get("/");
+assert.equal(home.response.status, 200);
+assert.match(home.response.headers.get("content-type") || "", /text\/html/);
+for (const name of ["The Post Office","The Bank","Field Cabin","Heita House","Nagmaal House","Black Swan"]) {
+  assert.ok(home.text.includes(name), "homepage includes " + name);
+}
+assert.ok(home.text.includes("Come for"), "new homepage hero is deployed");
+assert.ok(home.text.includes("#e14f36"), "new vermilion identity is deployed");
+
+for (const [slug,title] of [
+  ["post-office","The Post Office"],["the-bank","The Bank"],["field-cabin","Field Cabin"],
+  ["heita-house","Heita House"],["nagmaal-house","Nagmaal House"],["black-swan","Black Swan"]
+]) {
+  const page = await get("/stays/" + slug);
+  assert.equal(page.response.status, 200, slug + " detail page");
+  assert.ok(page.text.includes(title), slug + " correct title");
+}
+
+const studio = await get("/studio");
+assert.equal(studio.response.status, 200);
+assert.ok(studio.text.includes("Team access"));
+assert.ok(studio.text.includes(".hidden{display:none!important}"), "private inbox has a hidden pre-auth state");
+
+const protectedInbox = await get("/api/admin/enquiries");
+assert.equal(protectedInbox.response.status, 401, "admin inbox rejects unauthenticated requests");
+const protectedUpdate = await fetch(base + "/api/admin/enquiries/AAAAAAAAAA", {
+  method: "PATCH", headers: {"content-type":"application/json"}, body: JSON.stringify({status:"closed"})
+});
+assert.equal(protectedUpdate.status, 401, "status updates reject unauthenticated requests");
+
+const invalid = await fetch(base + "/api/enquiries", {
+  method: "POST", headers: {"content-type":"application/json"},
+  body: JSON.stringify({name:"QA"})
+});
+assert.equal(invalid.status, 422, "invalid enquiry rejected without writing a record");
+
+const overCapacity = await fetch(base + "/api/enquiries", {
+  method: "POST", headers: {"content-type":"application/json"},
+  body: JSON.stringify({name:"QA Tester",email:"qa@example.test",phone:"+27820000000",property:"The Bank",arrival:"2027-01-10",departure:"2027-01-12",guests:7,pets:"No",message:""})
+});
+assert.equal(overCapacity.status, 422, "over-capacity request rejected without writing a record");
+
+const manifest = await get("/manifest.webmanifest");
+assert.equal(manifest.response.status, 200);
+assert.equal(JSON.parse(manifest.text).name, "Rosendal Heritage Properties");
+const serviceWorker = await get("/sw.js");
+assert.equal(serviceWorker.response.status, 200);
+assert.ok(serviceWorker.text.includes("rosendal-heritage-v1"));
+
+const robots = await get("/robots.txt");
+assert.equal(robots.response.status, 200);
+assert.match(robots.response.headers.get("content-type") || "", /text\/plain/);
+assert.ok(robots.text.includes("Disallow: /studio"));
+const sitemap = await get("/sitemap.xml");
+assert.equal(sitemap.response.status, 200);
+assert.equal((sitemap.text.match(/<url>/g) || []).length, 7);
+
+console.log("PASS: health, storage bindings, six property records, homepage, six detail routes, private workspace gate, unauthenticated API protection, enquiry validation, capacity validation, PWA manifest/service worker, robots and sitemap.");
