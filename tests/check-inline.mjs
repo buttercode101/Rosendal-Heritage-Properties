@@ -5,7 +5,8 @@ const templates = [
   ["src/site.js", "SITE_HTML"],
   ["src/platform-ui.js", "OPERATIONS_HTML"],
   ["src/platform-ui.js", "TRIP_HTML"],
-  ["src/platform-ui.js", "JOURNEY_HTML"]
+  ["src/platform-ui.js", "JOURNEY_HTML"],
+  ["src/platform-ui.js", "EXPERIENCES_HTML"]
 ];
 for (const [file, name] of templates) {
   const source = fs.readFileSync(file, "utf8");
