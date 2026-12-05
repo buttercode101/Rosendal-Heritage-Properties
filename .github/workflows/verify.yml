@@ -20,7 +20,9 @@ jobs:
       - run: node --check src/platform-store.js
       - run: node --check src/platform-ui.js
       - run: node tests/check-inline.mjs
+      - run: node --check tests/platform-e2e.mjs
       - run: node -e "JSON.parse(require('fs').readFileSync('wrangler.jsonc','utf8'))"
+      - run: node tests/platform-e2e.mjs
       - run: node tests/smoke.mjs
       - run: npx playwright install --with-deps chromium
       - run: mkdir -p artifacts && node tests/browser.mjs
