@@ -255,6 +255,12 @@ try {
     await page.locator("#grid .card").waitFor({ timeout: 10000 });
     assert.equal(await page.locator("#grid .card").count(), 1, "approved partner experience is visible to guests");
     assert.match(await page.locator("#grid .card a").getAttribute("href"), /experience=local-qa-tasting/);
+    await assertUniqueIds("public experiences catalogue");
+    for (const width of [1120, 768, 390, 375, 320]) {
+      await page.setViewportSize({ width, height: 900 });
+      assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth), false, width + "px public experience catalogue has no horizontal overflow");
+    }
+    await page.setViewportSize({ width: 1440, height: 1000 });
 
     await page.goto(base + "/operations", { waitUntil: "domcontentloaded" });
     await page.locator("#app:not(.hidden)").waitFor({ timeout: 10000 });
