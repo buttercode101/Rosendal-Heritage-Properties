@@ -1,6 +1,6 @@
 # Rosendal Heritage Properties Platform
 
-An independent hospitality, guest-experience and destination-commerce platform for Rosendal Heritage Properties. This repository and its Cloudflare resources are separate from Rosendal Town.
+An independent hospitality, guest-experience and destination-commerce platform for Rosendal Heritage Properties. This repository and its Cloudflare resources are separate from Rosendal Town. It also does not bind the earlier `rosendal-heritage-enquiries` KV namespace or `rosendal-heritage-media` bucket.
 
 ## Product, not just a brochure site
 
@@ -61,8 +61,9 @@ The account currently has ten D1 databases already allocated to other projects. 
 
 - Worker: `rosendal-heritage-properties`
 - Preview: https://rosendal-heritage-properties.buttercoder-dev.workers.dev
-- Worker-owned KV namespace: `rosendal-heritage-enquiries` (rate limiting only)
+- Worker-owned KV namespace: `rosendal-heritage-properties-enquiries` (rate limiting only)
 - Worker-owned R2 bucket: `rosendal-heritage-properties-media`
+- Worker-owned source archive bucket: `rosendal-heritage-properties-source` (not bound to request handling)
 - Worker-owned Durable Object class: `HeritagePlatformStore` (SQLite)
 - Secret binding: `ADMIN_TOKEN`
 
