@@ -14,7 +14,7 @@ The original independent visual system is documented in [`docs/brand-system.md`]
 
 - Cloudflare Worker (ES modules)
 - Cloudflare KV for enquiry records and rate limiting (eventually consistent; not a booking ledger)
-- Cloudflare R2 for authenticated media uploads
+- Cloudflare R2 for authenticated media uploads and cached first-party delivery of the seven approved public property images
 - Vanilla HTML/CSS/JS, mobile-first, installable PWA
 - No framework/runtime subscription and no forced guest account
 
@@ -30,6 +30,7 @@ The original independent visual system is documented in [`docs/brand-system.md`]
 - `GET /api/admin/enquiries`
 - `PATCH /api/admin/enquiries/{reference}`
 - `POST /api/admin/media`
+- `GET /media/public/{filename}` — allowlisted source images cached in the dedicated R2 bucket
 - `GET /media/{key}`
 
 ## Booking truth
