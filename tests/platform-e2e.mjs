@@ -211,7 +211,9 @@ try {
     assert.equal(await page.locator("#metrics .metric").count(), 7, "overview renders platform metrics");
 
     await page.locator('[data-tab="enquiries"]').click();
-    assert.equal(await page.locator("#enquiryrows tr").count(), 1, "enquiry appears in the commercial pipeline");
+    assert.equal(await page.locator("#enquiryrows tr").count(), 2, "both property and experience enquiries appear in the commercial pipeline");
+    await page.locator("#enquirysearch").fill(reference);
+    assert.equal(await page.locator("#enquiryrows tr").count(), 1, "reference search isolates the quoted enquiry");
     assert.equal(await page.locator("#enquiryrows select").inputValue(), "quoted");
     assert.equal(await page.locator("#enquiryrows input[type=number]").inputValue(), "2500.00");
     await page.locator("#enquirysearch").fill("not-a-real-reference");
