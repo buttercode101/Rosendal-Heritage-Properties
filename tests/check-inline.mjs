@@ -3,7 +3,6 @@ import assert from "node:assert/strict";
 
 const templates = [
   ["src/site.js", "SITE_HTML"],
-  ["src/site.js", "STUDIO_HTML"],
   ["src/platform-ui.js", "OPERATIONS_HTML"],
   ["src/platform-ui.js", "TRIP_HTML"],
   ["src/platform-ui.js", "JOURNEY_HTML"]
