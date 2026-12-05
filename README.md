@@ -54,7 +54,7 @@ Village businesses are linked as independent places described by the current pub
 - R2 source archive: `rosendal-heritage-properties-source`
 - Secret binding: `ADMIN_TOKEN`
 
-These resources were created specifically for this product. The earlier `rosendal-heritage-platform` Worker and its separate resources are not dependencies of this deployment. The deployed Worker is on version 6.
+These resources were created specifically for this product. The earlier `rosendal-heritage-platform` Worker and its separate resources are not dependencies of this deployment. The deployed Worker is on version 7.
 
 ## Development
 
