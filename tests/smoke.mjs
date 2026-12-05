@@ -42,7 +42,15 @@ for (const [slug,title] of [
 const studio = await get("/studio");
 assert.equal(studio.response.status, 200);
 assert.ok(studio.text.includes("Team access"));
+assert.ok(studio.text.includes('name="robots" content="noindex,nofollow"'), "private desk is excluded from search indexing");
+assert.ok(studio.text.includes('id="search"'), "private desk includes enquiry search");
+assert.ok(studio.text.includes('id="statusfilter"'), "private desk includes status filters");
+assert.ok(studio.text.includes('id="signout"'), "private desk includes sign out");
 assert.ok(studio.text.includes(".hidden{display:none!important}"), "private inbox has a hidden pre-auth state");
+
+const directEnquiry = await get("/enquire?house=The%20Bank");
+assert.equal(directEnquiry.response.status, 200, "direct enquiry handoff route");
+assert.ok(directEnquiry.text.includes("updateDepartureMinimum"), "direct enquiry prefill updates date constraints");
 
 const protectedInbox = await get("/api/admin/enquiries");
 assert.equal(protectedInbox.response.status, 401, "admin inbox rejects unauthenticated requests");
