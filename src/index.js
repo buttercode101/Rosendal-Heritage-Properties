@@ -50,7 +50,7 @@ async function handle(request,env){
   const page=await env.ENQUIRIES.list({prefix:"enquiry:",limit:1000});
   const rows=await Promise.all(page.keys.map(async k=>{const v=await env.ENQUIRIES.get(k.name);try{return v?JSON.parse(v):null}catch{return null}}));
   rows.sort((a,b)=>String(b.createdAt).localeCompare(String(a.createdAt)));
-  return json({enquiries:rows.filter(Boolean),complete:!page.list_complete});
+  return json({enquiries:rows.filter(Boolean),complete:!!page.list_complete});
  }
  if(path.startsWith("/api/admin/enquiries/")&&request.method==="PATCH"){
   if(!isAdmin(request,env))return json({error:"Unauthorised."},401);
