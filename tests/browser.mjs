@@ -6,7 +6,7 @@ const browser = await chromium.launch({headless:true});
 const errors = [];
 try {
   const page = await browser.newPage({viewport:{width:1440,height:1000},deviceScaleFactor:1});
-  page.on("pageerror", e => { errors.push(e.message); console.log("PAGEERROR:",e.message); });
+  page.on("pageerror", e => { errors.push(e.message); console.log("PAGEERROR:",e.stack||e.message); });
   await page.goto(base, {waitUntil:"networkidle",timeout:60000});
   assert.match(await page.title(), /Rosendal Heritage Properties/);
   const desktopOverflow = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth);
