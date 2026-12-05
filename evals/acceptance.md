@@ -1,6 +1,8 @@
 # Rosendal Heritage Properties — acceptance suite
 
 ## Public discovery
+- [ ] Build a weekend plan from a selected house, dates, guest count and optional village ideas.
+- [ ] Copy a shareable enquiry link and confirm its house, dates, guest count and selected ideas prefill the enquiry form.
 - [ ] Homepage loads at desktop and mobile sizes with no horizontal overflow.
 - [ ] Navigation anchors work; mobile menu opens, closes and updates aria-expanded.
 - [ ] All six cards show the correct property-specific image, facts and detail URL.
@@ -11,6 +13,7 @@
 - [ ] Reduced-motion preference is respected.
 
 ## Enquiry workflow
+- [ ] Planner-generated enquiry pre-fills the house, dates, guest count and planning notes.
 - [ ] Valid request returns 201 with a reference and stores one record.
 - [ ] Missing name, invalid email, invalid phone, unknown property, invalid date, departure <= arrival and guest count outside 1–12 are rejected.
 - [ ] Selected-house guest count above published capacity is rejected except The Post Office.
