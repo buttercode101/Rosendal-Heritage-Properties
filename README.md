@@ -9,7 +9,7 @@ This is an independent product with its own source repository, Cloudflare Worker
 ## Stack
 
 - Cloudflare Worker (ES modules)
-- Cloudflare KV for enquiry records (eventually consistent; not a booking ledger)
+- Cloudflare KV for enquiry records and rate limiting (eventually consistent; not a booking ledger)
 - Cloudflare R2 for authenticated media uploads
 - Vanilla HTML/CSS/JS, mobile-first, installable PWA
 - No framework/runtime subscription and no forced guest account
@@ -38,11 +38,16 @@ The six accommodation descriptions and their imagery are sourced from the existi
 
 Village businesses are linked as independent places described by the current public website. No ownership, partner status, opening hours or availability is implied.
 
-## Cloudflare bindings
+## Cloudflare deployment
 
-- KV namespace: `rosendal-heritage-enquiries`
-- R2 bucket: `rosendal-heritage-media`
-- Secret: `ADMIN_TOKEN`
+- Worker: `rosendal-heritage-properties`
+- Preview: https://rosendal-heritage-properties.buttercoder-dev.workers.dev
+- KV namespace: `rosendal-heritage-properties-enquiries`
+- R2 media bucket: `rosendal-heritage-properties-media`
+- R2 source archive: `rosendal-heritage-properties-source`
+- Secret binding: `ADMIN_TOKEN`
+
+These resources were created specifically for this product. The earlier `rosendal-heritage-platform` preview and its resources are not dependencies of this deployment.
 
 ## Development
 
