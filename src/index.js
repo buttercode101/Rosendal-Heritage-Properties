@@ -1,4 +1,4 @@
-import { SITE_HTML, STUDIO_HTML, MANIFEST, SERVICE_WORKER, FAVICON } from "./site.js";
+import { SITE_HTML, MANIFEST, SERVICE_WORKER, FAVICON } from "./site.js";
 import { OPERATIONS_HTML, TRIP_HTML, JOURNEY_HTML } from "./platform-ui.js";
 import { HeritagePlatformStore } from "./platform-store.js";
 const PROPERTIES=[
