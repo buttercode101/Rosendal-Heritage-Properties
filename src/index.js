@@ -73,7 +73,7 @@ async function handle(request,env){
   const reference=crypto.randomUUID().replaceAll("-","").slice(0,10).toUpperCase();
   const record={reference,name,email,phone,property,arrival,departure,guests,pets,message,status:"new",createdAt:new Date().toISOString(),source:"rosendal-heritage-public-site"};
   await ensurePlatform(env);
-  const stored=await platformCall(env,"/enquiries","POST",{name,email,phone,property,arrival,departure,guests,pets,message,source:"public_site"});
+  const stored=await platformCall(env,"/enquiries","POST",{name,email,phone,property,arrival,departure,guests,pets,message,itineraryId:clean(body.itineraryId,80),source:"public_site"});
   return stored;
  }
 
