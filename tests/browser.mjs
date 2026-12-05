@@ -6,7 +6,7 @@ const browser = await chromium.launch({headless:true});
 const errors = [];
 try {
   const page = await browser.newPage({viewport:{width:1440,height:1000},deviceScaleFactor:1});
-  page.on("pageerror", e => errors.push(e.message));
+  page.on("pageerror", e => { errors.push(e.message); console.log("PAGEERROR:",e.message); });
   await page.goto(base, {waitUntil:"networkidle",timeout:60000});
   assert.match(await page.title(), /Rosendal Heritage Properties/);
   const desktopOverflow = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth);
@@ -36,6 +36,7 @@ try {
   await page.getByLabel("Wine bar").check();
   await page.getByLabel("Art and gallery").check();
   await page.locator("#plannerform button[type=submit]").click();
+  console.log("PLANNER_DIAGNOSTIC",JSON.stringify(await page.evaluate(()=>({arrival:document.querySelector("#planarrival")?.value,departure:document.querySelector("#plandeparture")?.value,formValid:document.querySelector("#plannerform")?.checkValidity(),outputClass:document.querySelector("#planoutput")?.className,errors:[]}))));
   assert.equal(await page.locator("#planoutput").isVisible(),true,"weekend planner builds a plan");
   assert.match(await page.locator("#planheadline").innerText(),/The Bank/);
   await page.locator("#continueplan").click();
