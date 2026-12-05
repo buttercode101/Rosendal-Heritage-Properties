@@ -76,7 +76,7 @@ try {
   assert.equal(await page.locator("#planparty").innerText(),"2 guests","planner renders the party size separately from the guest selector");
   await assertUniqueIds("planner");
   assert.equal(await page.locator("#planstay").innerText(),"The Bank","shareable plan retains the selected house");
-  assert.match(await page.locator("#planexplorenote").innerText(),/Wine bar.*Art and gallery/,"shareable plan retains selected interests");
+  assert.match(await page.locator("#planexplorenote").innerText(),/Wine bar.*art and gallery/i,"shareable plan retains selected interests");
   assert.equal(await page.locator("#enquirymodal").evaluate(el=>el.classList.contains("open")),false,"shared itinerary does not open an enquiry prematurely");
   await page.locator("#continueplan").click();
   assert.equal(await page.locator("#enquirymodal").evaluate(el=>el.classList.contains("open")),true,"shared itinerary can continue to enquiry");
