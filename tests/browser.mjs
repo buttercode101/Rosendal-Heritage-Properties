@@ -48,6 +48,22 @@ try {
   assert.equal(await page.locator("#enquiryform").evaluate(el=>el.checkValidity()),false,"required contact details still required");
   await page.locator("#modalclose").click();
 
+  await page.goto(base+"/enquire?house=The%20Bank&arrival="+addDays(3)+"&departure="+addDays(5)+"&guests=2&ideas=Wine%20bar",{waitUntil:"networkidle"});
+  assert.equal(await page.locator("#enquirymodal").evaluate(el=>el.classList.contains("open")),true,"direct enquiry URL opens the form");
+  assert.equal(await page.locator("#house").inputValue(),"The Bank","direct enquiry preselects house");
+  assert.equal(await page.locator("#arrival").inputValue(),addDays(3),"direct enquiry preloads arrival");
+  assert.equal(await page.locator("#departure").inputValue(),addDays(5),"direct enquiry preloads departure");
+  assert.equal(await page.locator("#departure").getAttribute("min"),addDays(4),"departure minimum follows prefilled arrival");
+  assert.match(await page.locator("#message").inputValue(),/Wine bar/,"shared plan notes arrive in the enquiry");
+  await page.keyboard.press("Escape");
+  assert.equal(await page.locator("#enquirymodal").evaluate(el=>el.classList.contains("open")),false,"Escape closes enquiry modal");
+
+  await page.setViewportSize({width:1120,height:900});
+  await page.goto(base,{waitUntil:"networkidle"});
+  assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth),false,"1120px layout has no horizontal overflow");
+  await page.setViewportSize({width:768,height:900});
+  await page.goto(base,{waitUntil:"networkidle"});
+  assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth),false,"768px layout has no horizontal overflow");
   await page.setViewportSize({width:390,height:844});
   await page.goto(base,{waitUntil:"networkidle"});
   const mobileOverflow = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth);
@@ -58,6 +74,10 @@ try {
   assert.equal(await page.locator("#navlinks").isVisible(),false,"mobile navigation closes after selection");
   await page.screenshot({path:"artifacts/rosendal-mobile-390.png",fullPage:true});
 
+  await page.setViewportSize({width:375,height:812});
+  await page.goto(base,{waitUntil:"networkidle"});
+  assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth),false,"375px layout has no horizontal overflow");
+
   await page.setViewportSize({width:320,height:740});
   await page.goto(base,{waitUntil:"networkidle"});
   const narrowOverflow = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth);
@@ -67,6 +87,9 @@ try {
   await page.goto(base+"/studio",{waitUntil:"networkidle"});
   assert.equal(await page.locator("#login").isVisible(),true,"private workspace login shown");
   assert.equal(await page.locator("#app").isVisible(),false,"private inbox hidden before authentication");
+  assert.equal(await page.locator("#search").count(),1,"private desk includes enquiry search");
+  assert.equal(await page.locator("#statusfilter").count(),1,"private desk includes status filtering");
+  assert.equal(await page.locator("#signout").count(),1,"private desk includes sign-out control");
   assert.equal(errors.length,0,"no uncaught browser JavaScript errors: "+errors.join("; "));
   console.log("PASS: desktop/mobile/narrow layout, filters, property detail, weekend planner, prefilled enquiry handoff, form validation, private workspace gate and browser runtime.");
 } finally {
