@@ -14,7 +14,7 @@ The original independent visual system is documented in [`docs/brand-system.md`]
 
 - Cloudflare Worker (ES modules)
 - Cloudflare KV for enquiry records and rate limiting (eventually consistent; not a booking ledger)
-- Cloudflare R2 for authenticated media uploads and cached first-party delivery of the seven approved public property images
+- Cloudflare R2 for admin-authenticated media uploads and cached first-party delivery of seven public-source property images (reuse approval remains outstanding)
 - Vanilla HTML/CSS/JS, mobile-first, installable PWA
 - No framework/runtime subscription and no forced guest account
 
@@ -23,7 +23,9 @@ The original independent visual system is documented in [`docs/brand-system.md`]
 - `/` — editorial collection homepage
 - `/stays/{slug}` — individual house detail pages
 - Homepage weekend planner — assemble a stay outline and copy a prefilled enquiry link
-- `/studio` — private host enquiry desk
+- `/enquire?house=...` — direct, prefilled enquiry handoff
+- `/robots.txt`, `/sitemap.xml`, `/manifest.webmanifest`, `/sw.js` — discovery and PWA support
+- `/studio` — private host enquiry desk with searchable/filterable enquiries, status management and sign-out
 - `/api/health`, `/api/properties`
 - `POST /api/enquiries`
 - `POST /api/admin/session`
@@ -52,16 +54,16 @@ Village businesses are linked as independent places described by the current pub
 - R2 source archive: `rosendal-heritage-properties-source`
 - Secret binding: `ADMIN_TOKEN`
 
-These resources were created specifically for this product. The earlier `rosendal-heritage-platform` preview and its resources are not dependencies of this deployment.
+These resources were created specifically for this product. The earlier `rosendal-heritage-platform` Worker and its separate resources are not dependencies of this deployment. The deployed Worker is on version 6.
 
 ## Development
 
-Install Wrangler locally and use the project's configuration:
+Install the pinned project dependencies and use the project's scripts:
 
 ```sh
-npm install --save-dev wrangler
-npx wrangler dev
-npx wrangler deploy
+npm install
+npm run dev
+npm run deploy
 npm run check
 npm test
 npm run test:browser
@@ -76,4 +78,4 @@ Do not commit production secrets. Do not point this project at another product's
 - Connect a transactional email/WhatsApp provider and verify delivery.
 - Confirm existing PMS/channel manager and integrate before live availability.
 - Approve POPIA notice, data retention and operator access policy.
-- Execute browser-based end-to-end QA on desktop, 390px and 320px viewports.
+- Execute browser-based end-to-end QA on desktop, 1120px, 768px, 390px, 375px and 320px viewports; source syntax checks have passed, but live browser execution remains outstanding.
