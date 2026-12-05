@@ -1,0 +1,13 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "rosendal-heritage-platform",
+  "main": "src/index.js",
+  "compatibility_date": "2026-12-05",
+  "observability": { "enabled": true },
+  "kv_namespaces": [
+    { "binding": "ENQUIRIES", "id": "c792c20178d942729b5f1696d1098274" }
+  ],
+  "r2_buckets": [
+    { "binding": "MEDIA", "bucket_name": "rosendal-heritage-media" }
+  ]
+}
