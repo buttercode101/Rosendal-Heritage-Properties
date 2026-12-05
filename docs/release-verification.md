@@ -15,9 +15,11 @@ Last checked: 2026-12-05
 
 - PASS — transactional data model exists for properties, experiences, itineraries, enquiries, guest journeys, guest requests, operations tasks and audit events.
 - PASS — public guest trip creation/retrieval API is implemented; the shareable trip page links back to an enquiry.
+- PASS — public experiences catalogue returns only partner-approved, published listings; enquiries can carry an experience reference into the host pipeline.
 - PASS — host Field Office modules are implemented for overview, enquiries/quotes, operations tasks, guest requests, guest journeys, property governance, partner experiences and audit history.
 - PASS — guest journey portal is implemented with private access tokens and guest service-request submission.
 - PASS — experience records start unpublished with permission pending; publication requires an explicit approved permission state.
+- PASS — production enquiry schema has an additive `experience_id` field; existing records remain intact.
 - PASS — property records bootstrap with names and source URLs only. Capacity and nightly rates are blank until host verification.
 - PASS — booking statuses distinguish host confirmation from a booking confirmed in the actual booking system.
 - PASS — KV is retained for rate limiting/login-failure counters, not business-record storage.
@@ -36,8 +38,8 @@ Last checked: 2026-12-05
 
 ## Cloudflare deployment
 
-- PASS — Worker version 18 uploaded.
-- PASS — version 18 receives 100% of Worker traffic.
+- PASS — Worker version 19 uploaded.
+- PASS — version 19 receives 100% of Worker traffic.
 - PASS — `ADMIN_TOKEN` secret binding retained without placing its value in source.
 - PASS — dedicated `ENQUIRIES` KV binding retained for abuse controls.
 - PASS — dedicated `MEDIA` R2 binding retained.
@@ -52,9 +54,9 @@ Last checked: 2026-12-05
 - PASS — local SQLite end-to-end suite: authentication, property publication safeguards, saved trip, enquiry attribution and quote, operations tasks, guest journey, guest request, partner approval gate and audit history.
 - PASS — Durable Object SQL query confirms the six bootstrapped property records remain in review-required state with capacity and nightly rate blank; no test guest records were written to production.
 - FIXED IN VERSION 16 — shareable-plan deep links now accept canonical checkbox values and visible labels.
-- FIXED IN VERSION 18 — final deployed review found one remaining single-element selector in the deep-link restoration path; it now uses the collection selector. Version 18 contains the corrected script.
-- PASS — local E2E now includes a real Playwright session through the authenticated Field Office, including navigation, enquiries/quotes, tasks, guest requests, journey creation and lifecycle status, property/experience registers, audit history, responsive widths and sign-out. Latest run is pending.
-- NOT YET VERIFIED — final live Playwright browser run and screenshots against version 18.
+- FIXED IN VERSION 18 — final deployed review found one remaining single-element selector in the deep-link restoration path; it now uses the collection selector.
+- PASS — local E2E includes authenticated Field Office browser workflows and now covers public experience publication, experience-attributed enquiries and guest-facing catalogue rendering. Latest run is pending.
+- NOT YET VERIFIED — final live Playwright browser run and screenshots against version 19.
 - Source checks and schema inspection are not substitutes for final browser QA.
 
 ## Production launch gates
