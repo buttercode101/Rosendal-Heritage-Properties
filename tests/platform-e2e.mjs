@@ -263,6 +263,7 @@ try {
     assert.ok(await page.locator("#experiencecards .record").filter({ hasText: "Local QA tasting" }).count());
 
     await page.locator('[data-tab="activity"]').click();
+    await page.waitForFunction(() => document.querySelectorAll("#auditrows tr").length >= 8, { timeout: 10000 });
     assert.ok(await page.locator("#auditrows tr").count() >= 8, "activity history is visible to hosts");
 
     for (const width of [1120, 768, 390, 375, 320]) {
