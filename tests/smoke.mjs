@@ -89,12 +89,10 @@ assert.match(sharedPlan.response.headers.get("x-robots-tag") || "", /noindex/, "
 assert.ok(sharedPlan.text.includes("Create shareable trip link"), "shareable itinerary controls are present");
 assert.ok(sharedPlan.text.includes("Print / save PDF"), "printable itinerary control is present");
 
-const protectedInbox = await get("/api/admin/enquiries");
-assert.equal(protectedInbox.response.status, 401, "admin inbox rejects unauthenticated requests");
-const protectedUpdate = await fetch(base + "/api/admin/enquiries/AAAAAAAAAA", {
-  method: "PATCH", headers: {"content-type":"application/json"}, body: JSON.stringify({status:"closed"})
-});
-assert.equal(protectedUpdate.status, 401, "status updates reject unauthenticated requests");
+const protectedOverview = await get("/api/platform/overview");
+assert.equal(protectedOverview.response.status, 401, "platform overview rejects unauthenticated requests");
+const protectedOperations = await get("/api/platform/operations");
+assert.equal(protectedOperations.response.status, 401, "operational records reject unauthenticated requests");
 
 const invalid = await fetch(base + "/api/enquiries", {
   method: "POST", headers: {"content-type":"application/json"},
