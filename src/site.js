@@ -177,7 +177,7 @@ const details=el("div","itemdetails");
 for(const [label,value] of [["Guest",x.name],["Email",x.email],["Phone / WhatsApp",x.phone],["Stay",x.arrival+" → "+x.departure],["Party",String(x.guests||"—")+" guests"],["Pets",x.pets||"Not specified"]]){const cell=el("p");cell.append(el("b","",label),document.createTextNode(value||"—"));details.append(cell)}
 card.append(details);if(x.message)card.append(el("p","itemmessage",x.message));
 const bottom=el("div","itembottom"),actions=el("div","itemactions");
-if(x.email){const mail=el("a","","Email guest ↗");mail.href="mailto:"+encodeURIComponent(x.email);actions.append(mail)}
+if(x.email){const mail=el("a","","Email guest ↗");mail.href="mailto:"+x.email;actions.append(mail)}
 if(x.phone){const phone=el("a","","Call guest ↗");phone.href="tel:"+String(x.phone).replace(/[^\d+]/g,"");actions.append(phone)}
 const select=document.createElement("select");select.setAttribute("aria-label","Update status for "+(x.property||"enquiry")+" from "+(x.name||"guest"));
 ["new","contacted","confirmed","closed"].forEach(v=>{const option=document.createElement("option");option.value=v;option.textContent=({new:"Awaiting reply",contacted:"Contacted",confirmed:"Host confirmed",closed:"Closed"})[v];option.selected=(x.status||"new")===v;select.append(option)});
