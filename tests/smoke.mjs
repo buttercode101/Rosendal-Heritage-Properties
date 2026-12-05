@@ -36,6 +36,7 @@ for (const [slug,title] of [
   const page = await get("/stays/" + slug);
   assert.equal(page.response.status, 200, slug + " detail page");
   assert.ok(page.text.includes(title), slug + " correct title");
+  assert.ok(page.text.includes("/media/public/"), slug + " detail image uses the first-party media route");
 }
 
 const studio = await get("/studio");
