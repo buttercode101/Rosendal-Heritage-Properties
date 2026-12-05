@@ -26,7 +26,8 @@ The original independent visual system is documented in [`docs/brand-system.md`]
 
 - `/` — editorial collection homepage
 - `/stays/{slug}` — individual house detail pages
-- Homepage weekend planner — assemble a stay outline and copy a prefilled enquiry link
+- Homepage weekend planner — build a personalised, printable stay outline and copy a shareable itinerary link
+- `/plan?...` — shareable itinerary restored from its URL
 - `/enquire?house=...` — direct, prefilled enquiry handoff
 - `/robots.txt`, `/sitemap.xml`, `/manifest.webmanifest`, `/sw.js` — discovery and PWA support
 - `/studio` — private host enquiry desk with searchable/filterable enquiries, status management and sign-out
