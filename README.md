@@ -1,0 +1,65 @@
+# Rosendal Heritage Properties
+
+A standalone hospitality and heritage experience for Rosendal, Eastern Free State.
+
+## Product boundary
+
+This is an independent product with its own source repository, Cloudflare Worker, KV namespace, R2 bucket, secrets and release lifecycle. It has no shared code, assets, styles, business logic, credentials, databases or deployment dependencies with Rosendal Town.
+
+## Stack
+
+- Cloudflare Worker (ES modules)
+- Cloudflare KV for enquiry records (eventually consistent; not a booking ledger)
+- Cloudflare R2 for authenticated media uploads
+- Vanilla HTML/CSS/JS, mobile-first, installable PWA
+- No framework/runtime subscription and no forced guest account
+
+## Routes
+
+- `/` — editorial collection homepage
+- `/stays/{slug}` — individual house detail pages
+- `/studio` — private host enquiry desk
+- `/api/health`, `/api/properties`
+- `POST /api/enquiries`
+- `POST /api/admin/session`
+- `GET /api/admin/enquiries`
+- `PATCH /api/admin/enquiries/{reference}`
+- `POST /api/admin/media`
+- `GET /media/{key}`
+
+## Booking truth
+
+The public form submits an enquiry only. It does not read live inventory, reserve dates, confirm a booking, take payment or send an automatic host notification. Confirm availability and terms directly with the host. Integrate the actual PMS/channel manager before offering live booking.
+
+## Client content
+
+The six accommodation descriptions and their imagery are sourced from the existing Rosendal Heritage Properties public property pages. Capacity is shown as 10+ for The Post Office (page text), 6 for The Bank, 4 for Field Cabin, 4 for Heita House, 8 for Nagmaal House and 6 for Black Swan. Reconfirm all published copy, capacities, pet policies, photos and usage rights with the client before production.
+
+Village businesses are linked as independent places described by the current public website. No ownership, partner status, opening hours or availability is implied.
+
+## Cloudflare bindings
+
+- KV namespace: `rosendal-heritage-enquiries`
+- R2 bucket: `rosendal-heritage-media`
+- Secret: `ADMIN_TOKEN`
+
+## Development
+
+Install Wrangler locally and use the project's configuration:
+
+```sh
+npm install --save-dev wrangler
+npx wrangler dev
+npx wrangler deploy
+```
+
+Do not commit production secrets. Do not point this project at another product's resources.
+
+## Outstanding before production
+
+- Connect the client's production domain and verify DNS/TLS.
+- Confirm the client approved brand direction, copy and photography.
+- Connect a transactional email/WhatsApp provider and verify delivery.
+- Confirm existing PMS/channel manager and integrate before live availability.
+- Approve POPIA notice, data retention and operator access policy.
+- Execute browser-based end-to-end QA on desktop, 390px and 320px viewports.
