@@ -152,6 +152,10 @@ try {
   assert.equal(requestUpdate.data.request.status, "resolved");
   console.log("PASS: private guest journey, service request and host resolution.");
 
+  const publicExperiencesBefore = await request("/api/platform/public/experiences");
+  assert.equal(publicExperiencesBefore.status, 200);
+  assert.equal(publicExperiencesBefore.data.experiences.length, 0, "unapproved partner records are not public");
+
   const experience = await request("/api/platform/experiences", {
     method: "POST", headers: auth,
     body: { name: "Local QA tasting", partnerName: "Independent QA Partner", category: "food",
@@ -169,10 +173,23 @@ try {
   });
   assert.equal(approved.status, 200);
   assert.equal(approved.data.experience.publication_status, "published");
+  const publicExperiences = await request("/api/platform/public/experiences");
+  assert.ok(publicExperiences.data.experiences.some(x => x.slug === "local-qa-tasting"), "only approved experiences enter the public catalogue");
+  assert.equal((await request("/experiences")).status, 200, "public experience catalogue page is served");
+
+  const experienceEnquiry = await request("/api/enquiries", {
+    method: "POST",
+    body: { name: "Local QA Experience Guest", email: "experience-qa@example.test", phone: "+27820000001",
+      property: "The Bank", arrival, departure, guests: 2, pets: "No",
+      message: "Please tell me more about this approved experience.", experienceRef: "local-qa-tasting" }
+  });
+  assert.equal(experienceEnquiry.status, 201, "guest can enquire about an approved experience");
+  const experienceEnquiryReference = experienceEnquiry.data.reference;
 
   const operations = await request("/api/platform/operations", { headers: auth });
   assert.equal(operations.status, 200);
   assert.ok(operations.data.enquiries.some(x => x.reference === reference));
+  assert.ok(operations.data.enquiries.some(x => x.reference === experienceEnquiryReference && x.experience_name === "Local QA tasting"), "experience interest is attached to the commercial enquiry");
   assert.ok(operations.data.tasks.some(x => x.id === taskId && x.status === "done"));
   assert.ok(operations.data.guestRequests.some(x => x.id === guestRequest.data.requestId && x.status === "resolved"));
   assert.ok(operations.data.experiences.some(x => x.id === experienceId && x.publication_status === "published"));
@@ -231,6 +248,15 @@ try {
     assert.equal(await page.locator("#propertycards .record").count(), 6);
     assert.ok(await page.locator("#propertycards .record").filter({ hasText: "The Bank" }).locator(".tag.green").count());
 
+    await page.goto(base + "/experiences", { waitUntil: "domcontentloaded" });
+    await page.locator("#grid .card").waitFor({ timeout: 10000 });
+    assert.equal(await page.locator("#grid .card").count(), 1, "approved partner experience is visible to guests");
+    assert.match(await page.locator("#grid .card a").getAttribute("href"), /experience=local-qa-tasting/);
+
+    await page.goto(base + "/operations", { waitUntil: "domcontentloaded" });
+    await page.locator("#accesscode").fill(adminToken);
+    await page.locator("#loginbutton").click();
+    await page.locator("#app:not(.hidden)").waitFor({ timeout: 10000 });
     await page.locator('[data-tab="experiences"]').click();
     assert.ok(await page.locator("#experiencecards .record").filter({ hasText: "Local QA tasting" }).count());
 
