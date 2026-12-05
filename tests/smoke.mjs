@@ -45,6 +45,13 @@ for (const [slug,title] of [
   assert.ok(page.text.includes("/media/public/"), slug + " detail image uses the first-party media route");
 }
 
+const experiencesPage = await get("/experiences");
+assert.equal(experiencesPage.response.status, 200);
+assert.ok(experiencesPage.text.includes("Partner-approved experiences"), "public partner catalogue is explicit about approvals");
+assert.ok(experiencesPage.text.includes("only publish listings"), "unapproved partner details are not promised publicly");
+const publicExperiences = await get("/api/platform/public/experiences");
+assert.equal(publicExperiences.response.status, 200);
+assert.deepEqual(JSON.parse(publicExperiences.text).experiences, [], "unapproved experience drafts stay private");
 const operations = await get("/operations");
 assert.equal(operations.response.status, 200);
 assert.ok(operations.text.includes("Field Office"), "standalone host operations application");
