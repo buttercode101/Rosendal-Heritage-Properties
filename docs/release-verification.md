@@ -33,8 +33,8 @@ The isolated handler test validates application logic, not the live Cloudflare n
 
 ## Cloudflare release
 
-- PASS — Worker version 9 uploaded successfully.
-- PASS — version 9 is receiving 100% of Worker traffic.
+- PASS — Worker version 10 uploaded successfully.
+- PASS — version 10 is receiving 100% of Worker traffic.
 - PASS — `ADMIN_TOKEN` secret binding retained.
 - PASS — dedicated `ENQUIRIES` KV binding retained.
 - PASS — dedicated `MEDIA` R2 binding retained.
