@@ -49,8 +49,9 @@ async function platformCall(env,path,method="GET",body){
  if(body!==undefined)init.body=JSON.stringify(body);
  return stub.fetch(new Request("https://platform.internal"+path,init));
 }
-async function adminFailureKey(r){return "admin-failure:"+await clientHash(r)}
-async function rateLimit(r,e){const bucket=Math.floor(Date.now()/60000),key="limit:"+await clientHash(r)+":"+bucket;const n=Number(await e.ENQUIRIES.get(key)||0);if(n>=4)return false;await e.ENQUIRIES.put(key,String(n+1),{expirationTtl:180});return true}
+async function rateLimit(r,e,scope="public",limit=4,windowSeconds=60){
+ try{const response=await platformCall(e,"/rate-limit","POST",{key:scope+":"+await clientHash(r),limit,windowSeconds});if(!response.ok)return null;const result=await response.json();return result.allowed===true}catch{return null}
+}
 function validDate(s){if(!/^\d{4}-\d{2}-\d{2}$/.test(s))return false;const d=new Date(s+"T12:00:00");return !Number.isNaN(d.getTime())&&d.toISOString().slice(0,10)===s}
 async function handle(request,env){
  const url=new URL(request.url),path=url.pathname;
@@ -63,13 +64,13 @@ async function handle(request,env){
  if(path==="/favicon.svg")return new Response(FAVICON,{headers:{"content-type":"image/svg+xml","cache-control":"public,max-age=86400"}});
  if(path==="/sw.js")return new Response(SERVICE_WORKER,{headers:{"content-type":"application/javascript","service-worker-allowed":"/","cache-control":"no-cache"}});
  if(path==="/api/enquiries"&&request.method==="POST"){
-  if(!await rateLimit(request,env))return json({error:"Please wait a moment before sending another enquiry."},429);
   let body;try{const raw=await request.text();if(raw.length>12000)return json({error:"Your message is too long."},413);body=JSON.parse(raw)}catch{return json({error:"Please check the form and try again."},400)}
   if(clean(body.website,200))return json({ok:true,reference:""} ,201);
   const name=clean(body.name,90),email=clean(body.email,160).toLowerCase(),phone=clean(body.phone,35),property=clean(body.property,40),arrival=clean(body.arrival,10),departure=clean(body.departure,10),guests=Number(body.guests),pets=clean(body.pets,20),message=clean(body.message,1200);
   const selected=PROPERTIES.find(p=>p.name===property);
   if(name.length<2||!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)||phone.replace(/\D/g,"").length<7||(!selected&&property!=="Help me choose")||!["No","Yes","Ask me"].includes(pets)||!validDate(arrival)||!validDate(departure)||departure<=arrival||!Number.isInteger(guests)||guests<1||guests>12)return json({error:"Please check your name, email, phone, house, dates and guest count."},422);
   const today=new Date().toISOString().slice(0,10);if(arrival<today)return json({error:"Arrival must be today or a future date."},422);
+  const allowed=await rateLimit(request,env,"guest-enquiry",4,60);if(allowed===false)return json({error:"Please wait a moment before sending another enquiry."},429);if(allowed===null)return json({error:"The enquiry service is temporarily unavailable."},503);
   const reference=crypto.randomUUID().replaceAll("-","").slice(0,10).toUpperCase();
   const record={reference,name,email,phone,property,arrival,departure,guests,pets,message,status:"new",createdAt:new Date().toISOString(),source:"rosendal-heritage-public-site"};
   await ensurePlatform(env);
@@ -85,15 +86,15 @@ async function handle(request,env){
    (method==="GET"&&/^\/guest-journeys\/[a-f0-9]{48}$/i.test(subpath))||
    (method==="POST"&&/^\/guest-journeys\/[a-f0-9]{48}\/requests$/i.test(subpath));
   if(!publicRoute&&!isAdmin(request,env))return json({error:"Unauthorised."},401);
-  if(publicRoute&&method==="POST"&&!await rateLimit(request,env))return json({error:"Please wait before trying again."},429);
+  if(publicRoute&&method==="POST"){const allowed=await rateLimit(request,env,"platform-public",4,60);if(allowed===false)return json({error:"Please wait before trying again."},429);if(allowed===null)return json({error:"The platform service is temporarily unavailable."},503)}
   try{await ensurePlatform(env);return await platformCall(env,subpath,method,["POST","PATCH","PUT"].includes(method)?await request.json():undefined)}
   catch(error){return json({error:"The platform service is temporarily unavailable."},503)}
  }
  if(path==="/api/admin/session"&&request.method==="POST"){
-  const key=await adminFailureKey(request),attempts=Number(await env.ENQUIRIES.get(key)||0);
-  if(attempts>=6)return json({error:"Too many attempts. Please wait 15 minutes before trying again."},429);
-  if(!isAdmin(request,env)){await env.ENQUIRIES.put(key,String(attempts+1),{expirationTtl:900});return json({error:"Access code not recognised."},401)}
-  await env.ENQUIRIES.delete(key);return json({ok:true});
+  const allowed=await rateLimit(request,env,"admin-login",6,900);
+  if(allowed===false)return json({error:"Too many attempts. Please wait before trying again."},429);
+  if(allowed===null)return json({error:"The login service is temporarily unavailable."},503);
+  return isAdmin(request,env)?json({ok:true}):json({error:"Access code not recognised."},401);
  }
  if(path==="/api/admin/enquiries"&&request.method==="GET"){
   if(!isAdmin(request,env))return json({error:"Unauthorised."},401);
