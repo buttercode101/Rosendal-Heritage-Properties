@@ -1,4 +1,6 @@
 import { SITE_HTML, STUDIO_HTML, MANIFEST, SERVICE_WORKER, FAVICON } from "./site.js";
+import { OPERATIONS_HTML, TRIP_HTML, JOURNEY_HTML } from "./platform-ui.js";
+import { HeritagePlatformStore } from "./platform-store.js";
 const PROPERTIES=[
  {slug:"post-office",name:"The Post Office",capacity:10,capacityLabel:"10+",url:"https://rosendalheritageproperties.co.za/index.php/the-post-office"},
  {slug:"the-bank",name:"The Bank",capacity:6,capacityLabel:"6",url:"https://rosendalheritageproperties.co.za/index.php/the-bank"},
@@ -30,13 +32,30 @@ const clean=(v,n)=>String(v||"").trim().slice(0,n);
 async function clientHash(r){const ip=r.headers.get("cf-connecting-ip")||"unknown",digest=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(ip));return Array.from(new Uint8Array(digest),b=>b.toString(16).padStart(2,"0")).join("").slice(0,32)}
 function equalSecret(a,b){if(typeof a!=="string"||typeof b!=="string"||a.length!==b.length)return false;let d=0;for(let i=0;i<a.length;i++)d|=a.charCodeAt(i)^b.charCodeAt(i);return d===0}
 function isAdmin(r,e){const h=r.headers.get("authorization")||"";return equalSecret(h.startsWith("Bearer ")?h.slice(7):"",e.ADMIN_TOKEN||"")}
+async function platformStub(env){
+ if(!env.PLATFORM)throw new Error("Platform database binding is missing.");
+ const id=env.PLATFORM.idFromName("rosendal-heritage-primary");
+ return env.PLATFORM.get(id);
+}
+async function ensurePlatform(env){
+ const stub=await platformStub(env);
+ const properties=PROPERTIES.map(p=>({slug:p.slug,name:p.name,sourceUrl:p.url}));
+ const response=await stub.fetch(new Request("https://platform.internal/bootstrap",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({properties,experiences:[]})}));
+ if(!response.ok)throw new Error("Platform catalogue initialisation failed.");
+}
+async function platformCall(env,path,method="GET",body){
+ const stub=await platformStub(env);
+ const init={method,headers:{"content-type":"application/json"}};
+ if(body!==undefined)init.body=JSON.stringify(body);
+ return stub.fetch(new Request("https://platform.internal"+path,init));
+}
 async function adminFailureKey(r){return "admin-failure:"+await clientHash(r)}
 async function rateLimit(r,e){const bucket=Math.floor(Date.now()/60000),key="limit:"+await clientHash(r)+":"+bucket;const n=Number(await e.ENQUIRIES.get(key)||0);if(n>=4)return false;await e.ENQUIRIES.put(key,String(n+1),{expirationTtl:180});return true}
 function validDate(s){if(!/^\d{4}-\d{2}-\d{2}$/.test(s))return false;const d=new Date(s+"T12:00:00");return !Number.isNaN(d.getTime())&&d.toISOString().slice(0,10)===s}
 async function handle(request,env){
  const url=new URL(request.url),path=url.pathname;
  if(request.method==="OPTIONS")return new Response(null,{status:204,headers:{"allow":"GET, POST, PATCH, OPTIONS","access-control-allow-origin":url.origin,"access-control-allow-methods":"GET,POST,PATCH,OPTIONS","access-control-allow-headers":"Content-Type,Authorization","vary":"Origin"}});
- if(path==="/api/health")return json({ok:true,service:"rosendal-heritage-properties",version:"2.0.0",storage:{enquiries:!!env.ENQUIRIES,media:!!env.MEDIA},bookingMode:"enquiry-only"});
+ if(path==="/api/health")return json({ok:true,service:"rosendal-heritage-properties",version:"3.0.0",storage:{enquiries:!!env.PLATFORM,media:!!env.MEDIA},platform:"hospitality-operations"});
  if(path==="/api/properties")return json({properties:PROPERTIES});
  if(path==="/manifest.webmanifest")return new Response(MANIFEST,{headers:{"content-type":"application/manifest+json","cache-control":"public,max-age=3600"}});
  if(path==="/robots.txt")return new Response("User-agent: *\nAllow: /\nDisallow: /studio\nDisallow: /enquire\nDisallow: /plan\nDisallow: /api/\nSitemap: "+url.origin+"/sitemap.xml",{headers:{"content-type":"text/plain; charset=utf-8","cache-control":"public,max-age=3600"}});
@@ -54,8 +73,21 @@ async function handle(request,env){
   if(selected&&guests>selected.capacity&&property!=="The Post Office")return json({error:"That guest count is above the published capacity for "+property+". Choose another house or select Help me choose."},422);
   const reference=crypto.randomUUID().replaceAll("-","").slice(0,10).toUpperCase();
   const record={reference,name,email,phone,property,arrival,departure,guests,pets,message,status:"new",createdAt:new Date().toISOString(),source:"rosendal-heritage-public-site"};
-  await env.ENQUIRIES.put("enquiry:"+reference,JSON.stringify(record),{expirationTtl:31536000});
-  return json({ok:true,reference,message:"Enquiry received. Host confirmation is still required."},201);
+  await ensurePlatform(env);
+  const stored=await platformCall(env,"/enquiries","POST",{name,email,phone,property,arrival,departure,guests,pets,message,source:"public_site"});
+  return stored;
+ }
+
+ if(path.startsWith("/api/platform/")){
+  const subpath=path.slice("/api/platform".length)+url.search,method=request.method.toUpperCase();
+  const publicRoute=(method==="POST"&&subpath==="/itineraries")||
+   (method==="GET"&&/^\/itineraries\/[a-f0-9]{48}$/i.test(subpath))||
+   (method==="GET"&&/^\/guest-journeys\/[a-f0-9]{48}$/i.test(subpath))||
+   (method==="POST"&&/^\/guest-journeys\/[a-f0-9]{48}\/requests$/i.test(subpath));
+  if(!publicRoute&&!isAdmin(request,env))return json({error:"Unauthorised."},401);
+  if(publicRoute&&method==="POST"&&!await rateLimit(request,env))return json({error:"Please wait before trying again."},429);
+  try{await ensurePlatform(env);return await platformCall(env,subpath,method,["POST","PATCH","PUT"].includes(method)?await request.json():undefined)}
+  catch(error){return json({error:"The platform service is temporarily unavailable."},503)}
  }
  if(path==="/api/admin/session"&&request.method==="POST"){
   const key=await adminFailureKey(request),attempts=Number(await env.ENQUIRIES.get(key)||0);
@@ -103,7 +135,10 @@ async function handle(request,env){
   const obj=await env.MEDIA.get(key);if(!obj)return new Response("Not found",{status:404});
   return new Response(obj.body,{headers:{"content-type":obj.httpMetadata?.contentType||"application/octet-stream","cache-control":"public,max-age=86400","etag":obj.httpEtag,"x-content-type-options":"nosniff"}});
  }
- if(path==="/studio"||path==="/studio/")return html(STUDIO_HTML,"no-store");
+ if(path==="/operations"||path==="/operations/")return html(OPERATIONS_HTML,"no-store");
+ if(path==="/studio"||path==="/studio/")return Response.redirect(url.origin+"/operations",308);
+ if(path.startsWith("/trip/")&&/^\/trip\/[a-f0-9]{48}$/i.test(path))return html(TRIP_HTML,"no-store",{"x-robots-tag":"noindex, nofollow"});
+ if(path.startsWith("/journey/")&&/^\/journey\/[a-f0-9]{48}$/i.test(path))return html(JOURNEY_HTML,"no-store",{"x-robots-tag":"noindex, nofollow"});
  if(path.startsWith("/stays/")){
   const slug=path.slice("/stays/".length).replace(/\/$/,""),p=PROPERTIES.find(x=>x.slug===slug),detail=DETAIL[slug];
   if(!p||!detail)return html(SITE_HTML);
@@ -114,4 +149,5 @@ async function handle(request,env){
  if(path==="/enquire"||path==="/plan")return html(SITE_HTML,"no-store",{"x-robots-tag":"noindex, nofollow"});
  return html(SITE_HTML);
 }
+export { HeritagePlatformStore };
 export default {async fetch(request,env){try{return await handle(request,env)}catch(error){return json({error:"Unexpected service error. Please try again or contact the guest-house team."},500)}}};
