@@ -80,7 +80,7 @@ npm run test:browser
 npm run deploy
 ```
 
-The CI workflow checks module syntax, embedded browser scripts, isolated SQLite and authenticated Field Office browser workflows, deployed API/route smoke tests and live Playwright responsive browser coverage. Run 179 passed against Worker version 23.
+The CI workflow checks module syntax, embedded browser scripts, isolated SQLite and authenticated Field Office browser workflows, deployed API/route smoke tests and live Playwright responsive browser coverage. Run 179 passed against Worker version 23; the guest-link revocation UI follow-up is on version 25 and is being retested.
 
 ## Remaining launch gates
 
