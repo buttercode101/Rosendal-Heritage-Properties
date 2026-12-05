@@ -18,6 +18,7 @@ This is an independent product with its own source repository, Cloudflare Worker
 
 - `/` — editorial collection homepage
 - `/stays/{slug}` — individual house detail pages
+- Homepage weekend planner — assemble a stay outline and copy a prefilled enquiry link
 - `/studio` — private host enquiry desk
 - `/api/health`, `/api/properties`
 - `POST /api/enquiries`
