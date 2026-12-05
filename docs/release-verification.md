@@ -6,7 +6,8 @@ Last checked: 2026-12-05
 
 - PASS — dedicated repository: `buttercode101/Rosendal-Heritage-Properties`.
 - PASS — dedicated Cloudflare Worker: `rosendal-heritage-properties`.
-- PASS — dedicated KV namespace and R2 bucket are bound to this Worker.
+- PASS — dedicated KV namespace `rosendal-heritage-properties-enquiries` (ID `fc3a06c2d7a142b88f253146184ec421`) and R2 bucket `rosendal-heritage-properties-media` are bound to this Worker.
+- PASS — the Worker does not bind the older `rosendal-heritage-enquiries` namespace or `rosendal-heritage-media` bucket.
 - PASS — dedicated SQLite Durable Object namespace `HeritagePlatformStore` is provisioned for this Worker.
 - PASS — no code imports, shared components, data stores or deployment dependencies from Rosendal Town.
 - PASS — the old enquiry-only `/studio` page has been removed; `/studio` redirects to the new `/operations` application.
@@ -44,6 +45,7 @@ Last checked: 2026-12-05
 - PASS — dedicated `ENQUIRIES` KV binding retained for abuse controls.
 - PASS — dedicated `MEDIA` R2 binding retained.
 - PASS — Durable Object namespace `rosendal-heritage-properties_HeritagePlatformStore` created with SQLite storage.
+- PASS — separate source archive bucket `rosendal-heritage-properties-source` is product-owned and not used as a shared runtime dependency.
 - PASS — Durable Object SQL query confirmed all ten expected application tables are present.
 - PASS — namespace is unique to this Worker; no other product's D1 database or storage namespace was reused.
 - Preview: https://rosendal-heritage-properties.buttercoder-dev.workers.dev
