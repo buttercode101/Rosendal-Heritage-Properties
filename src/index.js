@@ -15,6 +15,15 @@ const DETAIL={
  "nagmaal-house":{intro:"A historic home with gardens made for lingering.",description:"Nagmaal House is one of Rosendal’s older residential homes. It has three en-suite bedrooms, four queen beds, a wraparound porch, extensive gardens and a wood-fired hot tub.",features:["Three en-suite bedrooms","Four queen beds","Wood-fired hot tub","Solar power and borehole","Wraparound porch and braai"],image:"https://rosendalheritageproperties.co.za/images/2024/04/15/nagmaal.jpg",capacity:"8 guests"},
  "black-swan":{intro:"A bright village home with a balcony above the rooftops.",description:"Black Swan is a renovated three-bedroom home on a quiet street in central Rosendal. Its mezzanine balcony and covered front stoep look out towards the surrounding mountains.",features:["Three bedrooms","Mezzanine and balcony","Open-plan kitchen and living","Covered stoep and built-in braai","Dog friendly and free Wi-Fi"],image:"https://rosendalheritageproperties.co.za/images/2025/06/25/black-swan.png",capacity:"6 guests"}
 };
+const PUBLIC_ASSETS={
+ "post-office.jpg":"https://rosendalheritageproperties.co.za/images/2023/12/07/post-office-banner1.jpg",
+ "the-bank.jpg":"https://rosendalheritageproperties.co.za/images/2023/12/07/the-bank-banner.jpg",
+ "field-cabin.jpg":"https://rosendalheritageproperties.co.za/images/2026/03/11/field-cabin-1.jpg",
+ "heita-house.jpg":"https://rosendalheritageproperties.co.za/images/2023/12/07/heita-house-banner.jpg",
+ "nagmaal-house.jpg":"https://rosendalheritageproperties.co.za/images/2024/04/15/nagmaal.jpg",
+ "black-swan.png":"https://rosendalheritageproperties.co.za/images/2025/06/25/black-swan.png",
+ "postoffice-map.jpg":"https://rosendalheritageproperties.co.za/images/2023/12/07/postoffice-map.jpg"
+};
 const json=(d,s=200)=>new Response(JSON.stringify(d),{status:s,headers:{"content-type":"application/json; charset=utf-8","cache-control":"no-store","x-content-type-options":"nosniff"}});
 const html=(s,cache="no-cache, must-revalidate")=>new Response(s,{headers:{"content-type":"text/html; charset=utf-8","cache-control":cache,"x-content-type-options":"nosniff","referrer-policy":"strict-origin-when-cross-origin","permissions-policy":"camera=(),microphone=(),geolocation=()","content-security-policy":"default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: https://rosendalheritageproperties.co.za; connect-src 'self'; object-src 'none'; base-uri 'self'; frame-ancestors 'none'"}});
 const clean=(v,n)=>String(v||"").trim().slice(0,n);
@@ -69,6 +78,18 @@ async function handle(request,env){
   const file=data.get("file");if(!file||typeof file.arrayBuffer!=="function"||!["image/jpeg","image/png","image/webp"].includes(file.type)||file.size>8388608)return json({error:"Choose a JPG, PNG or WebP image under 8 MB."},422);
   const ext={"image/jpeg":"jpg","image/png":"png","image/webp":"webp"}[file.type],key="uploads/"+Date.now()+"-"+crypto.randomUUID().slice(0,8)+"."+ext;
   await env.MEDIA.put(key,await file.arrayBuffer(),{httpMetadata:{contentType:file.type}});return json({ok:true,key,url:"/media/"+key},201);
+ }
+ if(path.startsWith("/media/public/")&&request.method==="GET"){
+  const name=decodeURIComponent(path.slice("/media/public/".length)),origin=PUBLIC_ASSETS[name];
+  if(!origin)return new Response("Not found",{status:404});
+  const key="public/"+name,cached=await env.MEDIA.get(key);
+  if(cached)return new Response(cached.body,{headers:{"content-type":cached.httpMetadata?.contentType||"image/jpeg","cache-control":"public,max-age=31536000,immutable","etag":cached.httpEtag,"x-content-type-options":"nosniff"}});
+  const upstream=await fetch(origin,{headers:{"accept":"image/avif,image/webp,image/*,*/*;q=0.8"}});
+  if(!upstream.ok)return json({error:"The original property image is temporarily unavailable."},502);
+  const contentType=upstream.headers.get("content-type")||"application/octet-stream";
+  if(!contentType.startsWith("image/"))return json({error:"The source did not return an image."},502);
+  const body=await upstream.arrayBuffer();await env.MEDIA.put(key,body,{httpMetadata:{contentType}});
+  return new Response(body,{headers:{"content-type":contentType,"cache-control":"public,max-age=31536000,immutable","x-content-type-options":"nosniff"}});
  }
  if(path.startsWith("/media/")&&request.method==="GET"){
   const key=decodeURIComponent(path.slice(7));if(!key||key.includes("..")||!/^uploads\/[a-zA-Z0-9._/-]+$/.test(key))return new Response("Not found",{status:404});
