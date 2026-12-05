@@ -258,6 +258,7 @@ try {
 
     await page.goto(base + "/operations", { waitUntil: "domcontentloaded" });
     await page.locator("#app:not(.hidden)").waitFor({ timeout: 10000 });
+    await page.waitForFunction(() => document.querySelectorAll("#metrics .metric").length === 7, { timeout: 10000 });
     await page.locator('[data-tab="experiences"]').click();
     assert.ok(await page.locator("#experiencecards .record").filter({ hasText: "Local QA tasting" }).count());
 
