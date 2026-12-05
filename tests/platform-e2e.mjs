@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { spawn } from "node:child_process";
 import { resolve } from "node:path";
+import { chromium } from "playwright";
 
 const port = 8788;
 const base = "http://127.0.0.1:" + port;
@@ -180,6 +181,72 @@ try {
   assert.ok(audit.data.events.length >= 8, "material host and guest actions are audited");
 
   console.log("PASS: partner permission gate, publication control, operations aggregation and audit history.");
+
+  const browser = await chromium.launch({ headless: true });
+  try {
+    const page = await browser.newPage({ viewport: { width: 1440, height: 1000 } });
+    const pageErrors = [];
+    page.on("pageerror", error => pageErrors.push(error.message));
+    await page.goto(base + "/operations", { waitUntil: "domcontentloaded" });
+    await page.locator("#accesscode").fill(adminToken);
+    await page.locator("#loginbutton").click();
+    await page.locator("#app:not(.hidden)").waitFor({ timeout: 10000 });
+    assert.equal(await page.locator("#metrics .metric").count(), 7, "overview renders platform metrics");
+
+    await page.locator('[data-tab="enquiries"]').click();
+    assert.equal(await page.locator("#enquiryrows tr").count(), 1, "enquiry appears in the commercial pipeline");
+    assert.equal(await page.locator("#enquiryrows select").inputValue(), "quoted");
+    assert.equal(await page.locator("#enquiryrows input[type=number]").inputValue(), "2500.00");
+    await page.locator("#enquirysearch").fill("not-a-real-reference");
+    assert.equal(await page.locator("#enquiryrows tr").count(), 1, "empty-state row replaces filtered results");
+    await page.locator("#enquirysearch").fill(reference);
+    assert.equal(await page.locator("#enquiryrows tr").count(), 1);
+
+    await page.locator('[data-tab="tasks"]').click();
+    assert.equal(await page.locator("#taskcards .record").count(), 1);
+    assert.equal(await page.locator("#taskcards .record select").inputValue(), "done");
+
+    await page.locator('[data-tab="guestrequests"]').click();
+    assert.equal(await page.locator("#requestcards .record").count(), 1);
+    assert.equal(await page.locator("#requestcards .record select").inputValue(), "resolved");
+
+    await page.locator('[data-tab="journeys"]').click();
+    await page.locator('#journeyform [name="guestName"]').fill("UI QA Guest");
+    await page.locator('#journeyform [name="propertyId"]').selectOption("the-bank");
+    await page.locator('#journeyform [name="arrival"]').fill(arrival);
+    await page.locator('#journeyform [name="departure"]').fill(departure);
+    await page.locator('#journeyform [name="checkInInstructions"]').fill("UI test arrival instructions.");
+    await page.locator('#journeyform button[type="submit"]').click();
+    await page.locator("#journeylink a").waitFor({ timeout: 10000 });
+    assert.match(await page.locator("#journeylink a").getAttribute("href"), /^\/journey\/[a-f0-9]{48}$/);
+
+    await page.locator('[data-tab="properties"]').click();
+    assert.equal(await page.locator("#propertycards .record").count(), 6);
+    assert.ok(await page.locator("#propertycards .record").filter({ hasText: "The Bank" }).locator(".tag.green").count());
+
+    await page.locator('[data-tab="experiences"]').click();
+    assert.ok(await page.locator("#experiencecards .record").filter({ hasText: "Local QA tasting" }).count());
+
+    await page.locator('[data-tab="activity"]').click();
+    assert.ok(await page.locator("#auditrows tr").count() >= 8, "activity history is visible to hosts");
+
+    for (const width of [1120, 768, 390, 375, 320]) {
+      await page.setViewportSize({ width, height: 900 });
+      assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth), false, width + "px authenticated Field Office has no horizontal overflow");
+    }
+    await page.setViewportSize({ width: 1440, height: 1000 });
+    await page.screenshot({ path: "artifacts/field-office-authenticated.png", fullPage: true });
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.screenshot({ path: "artifacts/field-office-authenticated-mobile.png", fullPage: true });
+    assert.deepEqual(pageErrors, [], "authenticated Field Office has no uncaught browser errors");
+
+    await page.locator("#logout").click();
+    assert.equal(await page.locator("#loginview").isVisible(), true, "sign out returns to the login gate");
+    assert.equal(await page.locator("#app").isVisible(), false, "operational data is hidden after sign out");
+  } finally {
+    await browser.close();
+  }
+  console.log("PASS: authenticated Field Office UI — navigation, enquiries, tasks, guest requests, journey creation, property/experience registers, audit, responsive widths and sign-out.");
   console.log("PASS: local SQLite hospitality platform E2E — all core workflows.");
 } catch (error) {
   console.error("PLATFORM E2E FAILED:", error.stack || error.message);
