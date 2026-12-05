@@ -159,9 +159,10 @@ export class HeritagePlatformStore extends DurableObject {
       const propertyRow = property ? this.sql.exec("SELECT id FROM properties WHERE id=? OR name=? OR slug=? LIMIT 1", property, property, property).toArray()[0] : null;
       if (name.length < 2 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || phone.replace(/\D/g, "").length < 7 || !validDate(arrival) || !validDate(departure) || departure <= arrival || !Number.isInteger(guests) || guests < 1 || guests > 20 || !["No","Yes","Ask me"].includes(pets)) return json({ error: "Please check your contact details, dates and party size." }, 422);
       if (arrival < new Date().toISOString().slice(0, 10)) return json({ error: "Arrival must be today or a future date." }, 422);
-      const id = token(16), reference = token(5).toUpperCase(), now = isoNow(), itineraryId = clean(body.itineraryId, 80);
+      const id = token(16), reference = token(5).toUpperCase(), now = isoNow(), itineraryToken = clean(body.itineraryId, 80);
+      const itinerary = itineraryToken ? this.sql.exec("SELECT id FROM itineraries WHERE id=? OR share_token=? LIMIT 1", itineraryToken, itineraryToken).toArray()[0] : null;
       this.sql.exec("INSERT INTO enquiries(id,reference,itinerary_id,property_id,guest_name,guest_email,guest_phone,arrival,departure,guests,pets,message,status,source,created_at,updated_at) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
-        id, reference, itineraryId || null, propertyRow?.id || null, name, email, phone, arrival, departure, guests, pets, message, "new", clean(body.source || "guest_platform", 80), now, now);
+        id, reference, itinerary?.id || null, propertyRow?.id || null, name, email, phone, arrival, departure, guests, pets, message, "new", clean(body.source || "guest_platform", 80), now, now);
       this.audit("guest", "create_enquiry", "enquiry", reference, { property: property || null });
       return json({ ok: true, reference, message: "Request received. This is not a confirmed booking." }, 201);
     }
