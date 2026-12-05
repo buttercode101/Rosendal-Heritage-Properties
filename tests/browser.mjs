@@ -58,13 +58,14 @@ try {
   assert.equal(await page.locator("#enquiryform").evaluate(el=>el.checkValidity()),false,"required contact details still required");
   await page.locator("#modalclose").click();
 
-  await page.goto(base+"/enquire?house=The%20Bank&arrival="+addDays(3)+"&departure="+addDays(5)+"&guests=2&ideas=Wine%20bar&trip=aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",{waitUntil:"networkidle"});
+  await page.goto(base+"/enquire?house=The%20Bank&arrival="+addDays(3)+"&departure="+addDays(5)+"&guests=2&ideas=Wine%20bar&trip=aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa&experience=approved-experience",{waitUntil:"networkidle"});
   assert.equal(await page.locator("#enquirymodal").evaluate(el=>el.classList.contains("open")),true,"direct enquiry URL opens the form");
   await assertUniqueIds("enquiry modal");
   assert.equal(await page.locator("#house").inputValue(),"The Bank","direct enquiry preselects house");
   assert.equal(await page.locator("#arrival").inputValue(),addDays(3),"direct enquiry preloads arrival");
   assert.equal(await page.locator("#departure").inputValue(),addDays(5),"direct enquiry preloads departure");
   assert.equal(await page.locator("#itineraryid").inputValue(),"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","saved trip reference is carried into the enquiry");
+  assert.equal(await page.locator("#experienceid").inputValue(),"approved-experience","approved experience reference is carried into the enquiry");
   assert.equal(await page.locator("#departure").getAttribute("min"),addDays(4),"departure minimum follows prefilled arrival");
   assert.match(await page.locator("#message").inputValue(),/Wine bar/,"shared plan notes arrive in the enquiry");
   await page.keyboard.press("Escape");
