@@ -56,7 +56,7 @@ rows.forEach(x=>{
  const foot=node("div","recordfoot"),link=node("a","","Open private guest page ↗");
  link.href="/journey/"+x.access_token;link.target="_blank";link.rel="noopener";link.style.fontSize="11px";
  const select=document.createElement("select");select.className="select";["pre_arrival","in_stay","completed","cancelled"].forEach(v=>select.add(new Option(v.replaceAll("_"," "),v,v===x.status,v===x.status)));
- const save=node("button","btn","Update");save.addEventListener("click",async()=>{save.disabled=true;try{await api("/guest-journeys/"+x.id,"PATCH",{status:select.value});await loadData()}catch(error){feedback("journeyfeedback",error.message)}finally{save.disabled=false}});
+ const save=node("button","btn","Update");save.addEventListener("click",async()=>{save.disabled=true;const nextStatus=select.value;try{await api("/guest-journeys/"+x.id,"PATCH",{status:nextStatus});const activeLink=$("#journeylink a");if(["completed","cancelled"].includes(nextStatus)&&activeLink?.getAttribute("href")==="/journey/"+x.access_token)$("#journeylink").replaceChildren(node("p","muted","Guest access revoked. This private link is no longer active."));await loadData()}catch(error){feedback("journeyfeedback",error.message)}finally{save.disabled=false}});
  if(["completed","cancelled"].includes(x.status))foot.append(node("span","muted","Guest access revoked"));else foot.append(link);foot.append(select,save);card.append(foot);box.append(card)
 })
 }
