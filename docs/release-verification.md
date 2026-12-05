@@ -40,8 +40,8 @@ Last checked: 2026-12-05
 
 ## Cloudflare deployment
 
-- PASS — Worker version 21 uploaded.
-- PASS — version 21 receives 100% of Worker traffic.
+- PASS — Worker version 22 uploaded.
+- PASS — version 22 receives 100% of Worker traffic.
 - PASS — `ADMIN_TOKEN` secret binding retained without placing its value in source.
 - PASS — request throttling and login protection are handled transactionally in the product-owned SQLite Durable Object; no KV binding is required.
 - PASS — dedicated `MEDIA` R2 binding retained.
