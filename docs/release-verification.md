@@ -36,8 +36,8 @@ Last checked: 2026-12-05
 
 ## Cloudflare deployment
 
-- PASS — Worker version 14 uploaded.
-- PASS — version 14 receives 100% of Worker traffic.
+- PASS — Worker version 16 uploaded.
+- PASS — version 16 receives 100% of Worker traffic.
 - PASS — `ADMIN_TOKEN` secret binding retained without placing its value in source.
 - PASS — dedicated `ENQUIRIES` KV binding retained for abuse controls.
 - PASS — dedicated `MEDIA` R2 binding retained.
@@ -48,12 +48,13 @@ Last checked: 2026-12-05
 
 ## Verification limitations
 
-- PASS — GitHub smoke suite completed successfully against the deployed platform version 12, including health, unauthenticated access controls, public route shells and the initial platform bootstrap path.
-- PASS — the database namespace and schema were verified through Cloudflare's Durable Object SQL query API.
-- FAIL (fixed in version 14, awaiting retest) — Playwright run 105 found a public-site selector-helper error that prevented property filters from executing. The selector calls were corrected and version 14 was deployed afterward.
-- NOT YET VERIFIED — authenticated Field Office workflows through a real browser.
-- NOT YET VERIFIED — final Playwright responsive screenshots and full browser run against version 14.
-- Source checks and schema inspection are not substitutes for live browser and end-to-end tests.
+- PASS — deployed smoke suite: health, platform storage, property register, unauthorised-access controls, private Field Office shell, trip and guest-journey routes, direct enquiry handoff and no false capacity/pet-policy claims.
+- PASS — local SQLite end-to-end suite: authentication, property publication safeguards, saved trip, enquiry attribution and quote, operations tasks, guest journey, guest request, partner approval gate and audit history.
+- PASS — Durable Object SQL query confirms the six bootstrapped property records remain in review-required state with capacity and nightly rate blank; no test guest records were written to production.
+- FIXED IN VERSION 16, AWAITING RETEST — Playwright run 120 found that the legacy shareable-plan URL accepted canonical checkbox values but not the visible option labels. The deep-link parser now accepts both.
+- NOT YET VERIFIED — final Playwright responsive browser run and screenshots against version 16.
+- NOT YET VERIFIED — authenticated Field Office UI workflows in a real browser; authenticated backend workflows are covered by the local E2E suite.
+- Source checks and schema inspection are not substitutes for final browser QA.
 
 ## Production launch gates
 
