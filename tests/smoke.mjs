@@ -25,7 +25,8 @@ for (const name of ["The Post Office","The Bank","Field Cabin","Heita House","Na
 }
 assert.ok(home.text.includes("Come for"), "new homepage hero is deployed");
 assert.ok(home.text.includes("Build my Rosendal plan"), "interactive weekend planner is deployed");
-assert.ok(home.text.includes("Copy enquiry link"), "shareable plan link action is deployed");
+assert.ok(home.text.includes("Copy shareable plan link"), "shareable plan link action is deployed");
+assert.ok(home.text.includes("Print / save PDF"), "printable itinerary action is deployed");
 assert.ok(home.text.includes("Plan a stay"), "planner is reachable from primary navigation");
 assert.ok(home.text.includes("#e14f36"), "new vermilion identity is deployed");
 
