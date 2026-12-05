@@ -7,8 +7,9 @@
     "dev": "wrangler dev",
     "deploy": "wrangler deploy",
     "check": "node --check src/index.js && node --check src/site.js && node --check src/platform-store.js && node --check src/platform-ui.js && node tests/check-inline.mjs",
-    "test": "node tests/smoke.mjs",
-    "test:browser": "node tests/browser.mjs"
+    "test": "node tests/platform-e2e.mjs && node tests/smoke.mjs",
+    "test:browser": "node tests/browser.mjs",
+    "test:platform": "node tests/platform-e2e.mjs"
   },
   "devDependencies": {
     "playwright": "^1.57.0",
