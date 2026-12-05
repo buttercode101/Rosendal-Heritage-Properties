@@ -169,7 +169,7 @@ try {
   });
   assert.equal(deniedPublish.data.experience.publication_status, "draft", "partner experience cannot publish before permission");
   const approved = await request("/api/platform/experiences/" + experienceId, {
-    method: "PATCH", headers: auth, body: { permissionStatus: "approved", publicationStatus: "published" }
+    method: "PATCH", headers: auth, body: { permissionStatus: "approved", permissionEvidence: "Partner approval email confirmed 2026-12-05", publicationStatus: "published" }
   });
   assert.equal(approved.status, 200);
   assert.equal(approved.data.experience.publication_status, "published");
@@ -276,6 +276,7 @@ try {
     await page.waitForFunction(() => document.querySelectorAll("#metrics .metric").length === 7, { timeout: 10000 });
     await page.locator('[data-tab="experiences"]').click();
     assert.ok(await page.locator("#experiencecards .record").filter({ hasText: "Local QA tasting" }).count());
+    assert.equal(await page.locator("#experiencecards .record").filter({ hasText: "Local QA tasting" }).locator("input.permission-evidence").inputValue(), "Partner approval email confirmed 2026-12-05", "partner approval evidence is retained in the host register");
 
     const latestAudit = await request("/api/platform/audit", { headers: auth });
     const expectedAuditRows = latestAudit.data.events.length;
