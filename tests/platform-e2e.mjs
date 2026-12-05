@@ -204,6 +204,14 @@ try {
     const page = await browser.newPage({ viewport: { width: 1440, height: 1000 } });
     const pageErrors = [];
     page.on("pageerror", error => pageErrors.push(error.message));
+    async function assertUniqueIds(label) {
+      const duplicates = await page.evaluate(() => {
+        const counts = new Map();
+        document.querySelectorAll("[id]").forEach(el => counts.set(el.id, (counts.get(el.id) || 0) + 1));
+        return [...counts.entries()].filter(([,count]) => count > 1).map(([id]) => id);
+      });
+      assert.deepEqual(duplicates, [], label + " has unique element IDs");
+    }
     await page.goto(base + "/operations", { waitUntil: "domcontentloaded" });
     await page.locator("#accesscode").fill(adminToken);
     await page.locator("#loginbutton").click();
