@@ -65,6 +65,13 @@ assert.equal(overCapacity.status, 422, "over-capacity request rejected without w
 const manifest = await get("/manifest.webmanifest");
 assert.equal(manifest.response.status, 200);
 assert.equal(JSON.parse(manifest.text).name, "Rosendal Heritage Properties");
+for (const asset of ["post-office.jpg","the-bank.jpg","field-cabin.jpg","heita-house.jpg","nagmaal-house.jpg","black-swan.png","postoffice-map.jpg"]) {
+  const image = await fetch(base + "/media/public/" + asset);
+  assert.equal(image.status,200,"R2 image route " + asset);
+  assert.match(image.headers.get("content-type") || "",/^image\//,"image content type " + asset);
+  const bytes = await image.arrayBuffer();
+  assert.ok(bytes.byteLength > 1000,"image bytes cached " + asset);
+}
 const serviceWorker = await get("/sw.js");
 assert.equal(serviceWorker.response.status, 200);
 assert.ok(serviceWorker.text.includes("rosendal-heritage-v1"));
