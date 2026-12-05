@@ -1,5 +1,5 @@
 import { SITE_HTML, MANIFEST, SERVICE_WORKER, FAVICON } from "./site.js";
-import { OPERATIONS_HTML, TRIP_HTML, JOURNEY_HTML } from "./platform-ui.js";
+import { OPERATIONS_HTML, TRIP_HTML, JOURNEY_HTML, EXPERIENCES_HTML } from "./platform-ui.js";
 import { HeritagePlatformStore } from "./platform-store.js";
 const PROPERTIES=[
  {slug:"post-office",name:"The Post Office",capacity:null,capacityLabel:"Confirm with host",url:"https://rosendalheritageproperties.co.za/index.php/the-post-office"},
@@ -73,7 +73,7 @@ async function handle(request,env){
   const reference=crypto.randomUUID().replaceAll("-","").slice(0,10).toUpperCase();
   const record={reference,name,email,phone,property,arrival,departure,guests,pets,message,status:"new",createdAt:new Date().toISOString(),source:"rosendal-heritage-public-site"};
   await ensurePlatform(env);
-  const stored=await platformCall(env,"/enquiries","POST",{name,email,phone,property,arrival,departure,guests,pets,message,itineraryId:clean(body.itineraryId,80),source:"public_site"});
+  const stored=await platformCall(env,"/enquiries","POST",{name,email,phone,property,arrival,departure,guests,pets,message,itineraryId:clean(body.itineraryId,80),experienceRef:clean(body.experienceRef,100),source:"public_site"});
   return stored;
  }
 
@@ -81,6 +81,7 @@ async function handle(request,env){
   const subpath=path.slice("/api/platform".length)+url.search,method=request.method.toUpperCase();
   const publicRoute=(method==="POST"&&subpath==="/itineraries")||
    (method==="GET"&&/^\/itineraries\/[a-f0-9]{48}$/i.test(subpath))||
+   (method==="GET"&&subpath==="/public/experiences")||
    (method==="GET"&&/^\/guest-journeys\/[a-f0-9]{48}$/i.test(subpath))||
    (method==="POST"&&/^\/guest-journeys\/[a-f0-9]{48}\/requests$/i.test(subpath));
   if(!publicRoute&&!isAdmin(request,env))return json({error:"Unauthorised."},401);
@@ -135,6 +136,7 @@ async function handle(request,env){
   return new Response(obj.body,{headers:{"content-type":obj.httpMetadata?.contentType||"application/octet-stream","cache-control":"public,max-age=86400","etag":obj.httpEtag,"x-content-type-options":"nosniff"}});
  }
  if(path==="/operations"||path==="/operations/")return html(OPERATIONS_HTML,"no-store");
+ if(path==="/experiences"||path==="/experiences/")return html(EXPERIENCES_HTML,"no-store");
  if(path==="/studio"||path==="/studio/")return Response.redirect(url.origin+"/operations",308);
  if(path.startsWith("/trip/")&&/^\/trip\/[a-f0-9]{48}$/i.test(path))return html(TRIP_HTML,"no-store",{"x-robots-tag":"noindex, nofollow"});
  if(path.startsWith("/journey/")&&/^\/journey\/[a-f0-9]{48}$/i.test(path))return html(JOURNEY_HTML,"no-store",{"x-robots-tag":"noindex, nofollow"});
