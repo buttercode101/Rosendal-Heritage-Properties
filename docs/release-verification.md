@@ -40,8 +40,8 @@ Last checked: 2026-12-05
 
 ## Cloudflare deployment
 
-- PASS — Worker version 20 uploaded.
-- PASS — version 20 receives 100% of Worker traffic.
+- PASS — Worker version 21 uploaded.
+- PASS — version 21 receives 100% of Worker traffic.
 - PASS — `ADMIN_TOKEN` secret binding retained without placing its value in source.
 - PASS — request throttling and login protection are handled transactionally in the product-owned SQLite Durable Object; no KV binding is required.
 - PASS — dedicated `MEDIA` R2 binding retained.
@@ -59,7 +59,7 @@ Last checked: 2026-12-05
 - FIXED IN VERSION 16 — shareable-plan deep links now accept canonical checkbox values and visible labels.
 - FIXED IN VERSION 18 — final deployed review found one remaining single-element selector in the deep-link restoration path; it now uses the collection selector.
 - PASS — local E2E includes authenticated Field Office browser workflows and now covers public experience publication, experience-attributed enquiries and guest-facing catalogue rendering. Latest run is pending.
-- NOT YET VERIFIED — final live Playwright browser run and screenshots against version 19.
+- NOT YET VERIFIED — final Playwright browser run and screenshots against version 21.
 - Source checks and schema inspection are not substitutes for final browser QA.
 
 ## Production launch gates
