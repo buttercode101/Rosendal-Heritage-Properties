@@ -36,8 +36,8 @@ Last checked: 2026-12-05
 
 ## Cloudflare deployment
 
-- PASS — Worker version 12 uploaded.
-- PASS — version 12 receives 100% of Worker traffic.
+- PASS — Worker version 14 uploaded.
+- PASS — version 14 receives 100% of Worker traffic.
 - PASS — `ADMIN_TOKEN` secret binding retained without placing its value in source.
 - PASS — dedicated `ENQUIRIES` KV binding retained for abuse controls.
 - PASS — dedicated `MEDIA` R2 binding retained.
@@ -48,12 +48,12 @@ Last checked: 2026-12-05
 
 ## Verification limitations
 
-- The most recent GitHub smoke run at 18:00:05 failed because it reached the preview before version 12 was deployed at 18:00:23; the health response therefore did not yet contain the new platform database field. This is a deployment-order failure, not a passing live smoke test.
-- PASS — the database namespace and schema were verified through Cloudflare's Durable Object SQL query API after deployment.
-- NOT YET VERIFIED — actual HTTP health response and end-to-end requests against the deployed Worker.
+- PASS — GitHub smoke suite completed successfully against the deployed platform version 12, including health, unauthenticated access controls, public route shells and the initial platform bootstrap path.
+- PASS — the database namespace and schema were verified through Cloudflare's Durable Object SQL query API.
+- FAIL (fixed in version 14, awaiting retest) — Playwright run 105 found a public-site selector-helper error that prevented property filters from executing. The selector calls were corrected and version 14 was deployed afterward.
 - NOT YET VERIFIED — authenticated Field Office workflows through a real browser.
-- NOT YET VERIFIED — Playwright responsive screenshots and live browser rendering. The browser-rendering service previously returned a rate limit, and the public preview URL was not accessible through the web viewer.
-- Source checks and database schema verification are not substitutes for live browser and end-to-end tests.
+- NOT YET VERIFIED — final Playwright responsive screenshots and full browser run against version 14.
+- Source checks and schema inspection are not substitutes for live browser and end-to-end tests.
 
 ## Production launch gates
 
