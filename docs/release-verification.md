@@ -20,8 +20,10 @@ Last checked: 2026-12-05
 - PASS — public experiences catalogue returns only partner-approved, published listings; enquiries can carry an experience reference into the host pipeline.
 - PASS — host Field Office modules are implemented for overview, enquiries/quotes, operations tasks, guest requests, guest journeys, property governance, partner experiences and audit history.
 - PASS — guest journey portal is implemented with private access tokens and guest service-request submission.
-- PASS — experience records start unpublished with permission pending; publication requires an explicit approved permission state.
+- PASS — experience records start unpublished with permission pending; publication requires explicit approval plus a recorded evidence reference.
+- PASS — experience records store approval evidence and approval timestamp; public catalogue queries exclude listings without evidence.
 - PASS — production enquiry schema has an additive `experience_id` field; existing records remain intact.
+- PASS — production experience schema has additive `permission_evidence` and `permission_approved_at` fields; existing records remain intact.
 - PASS — property records bootstrap with names and source URLs only. Capacity and nightly rates are blank until host verification.
 - PASS — booking statuses distinguish host confirmation from a booking confirmed in the actual booking system.
 - PASS — no KV runtime binding or KV-backed business records remain.
@@ -40,8 +42,8 @@ Last checked: 2026-12-05
 
 ## Cloudflare deployment
 
-- PASS — Worker version 22 uploaded.
-- PASS — version 22 receives 100% of Worker traffic.
+- PASS — Worker version 23 uploaded.
+- PASS — version 23 receives 100% of Worker traffic.
 - PASS — `ADMIN_TOKEN` secret binding retained without placing its value in source.
 - PASS — request throttling and login protection are handled transactionally in the product-owned SQLite Durable Object; no KV binding is required.
 - PASS — dedicated `MEDIA` R2 binding retained.
