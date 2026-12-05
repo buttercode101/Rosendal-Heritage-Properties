@@ -38,7 +38,7 @@ Last checked: 2026-12-05
 - PASS — embedded browser scripts parse.
 - PASS — smoke and Playwright test source files parse.
 - PASS — Wrangler configuration parses.
-- PASS — GitHub Actions run 170 completed static checks, local SQLite/Playwright E2E, deployed smoke tests and live browser tests.
+- PASS — GitHub Actions run 179 completed static checks, local SQLite/Playwright E2E, deployed smoke tests and live browser tests against Worker version 23.
 
 ## Cloudflare deployment
 
