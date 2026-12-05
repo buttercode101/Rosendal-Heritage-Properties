@@ -73,7 +73,7 @@ const robots = await get("/robots.txt");
 assert.equal(robots.response.status, 200);
 assert.match(robots.response.headers.get("content-type") || "", /text\/plain/);
 assert.ok(robots.text.includes("Disallow: /studio"));
-assert.ok(robots.text.split("\\n").length >= 5, "robots directives are newline separated");
+assert.ok(robots.text.split("\n").length >= 5, "robots directives are newline separated");
 const sitemap = await get("/sitemap.xml");
 assert.equal(sitemap.response.status, 200);
 assert.equal((sitemap.text.match(/<url>/g) || []).length, 7);
