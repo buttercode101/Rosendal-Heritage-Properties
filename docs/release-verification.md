@@ -24,7 +24,7 @@ Last checked: 2026-12-05
 - PASS — production enquiry schema has an additive `experience_id` field; existing records remain intact.
 - PASS — property records bootstrap with names and source URLs only. Capacity and nightly rates are blank until host verification.
 - PASS — booking statuses distinguish host confirmation from a booking confirmed in the actual booking system.
-- PASS — KV is retained for rate limiting/login-failure counters, not business-record storage.
+- PASS — no KV runtime binding or KV-backed business records remain.
 - BLOCKED — no live PMS/channel-manager connection, inventory synchronisation, payment/deposit flow or automatic booking confirmation.
 - BLOCKED — no outbound email/WhatsApp delivery is wired.
 - BLOCKED — partner ownership, permissions and commercial terms are not yet verified.
