@@ -3,11 +3,35 @@
   "name": "rosendal-heritage-properties",
   "main": "src/index.js",
   "compatibility_date": "2026-12-05",
-  "observability": { "enabled": true },
+  "observability": {
+    "enabled": true
+  },
   "kv_namespaces": [
-    { "binding": "ENQUIRIES", "id": "fc3a06c2d7a142b88f253146184ec421" }
+    {
+      "binding": "ENQUIRIES",
+      "id": "fc3a06c2d7a142b88f253146184ec421"
+    }
   ],
   "r2_buckets": [
-    { "binding": "MEDIA", "bucket_name": "rosendal-heritage-properties-media" }
+    {
+      "binding": "MEDIA",
+      "bucket_name": "rosendal-heritage-properties-media"
+    }
+  ],
+  "durable_objects": {
+    "bindings": [
+      {
+        "name": "PLATFORM",
+        "class_name": "HeritagePlatformStore"
+      }
+    ]
+  },
+  "migrations": [
+    {
+      "tag": "v1",
+      "new_sqlite_classes": [
+        "HeritagePlatformStore"
+      ]
+    }
   ]
 }
