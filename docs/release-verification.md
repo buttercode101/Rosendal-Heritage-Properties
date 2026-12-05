@@ -6,8 +6,9 @@ Last checked: 2026-12-05
 
 - PASS — dedicated repository: `buttercode101/Rosendal-Heritage-Properties`.
 - PASS — dedicated Cloudflare Worker: `rosendal-heritage-properties`.
-- PASS — dedicated KV namespace `rosendal-heritage-properties-enquiries` (ID `fc3a06c2d7a142b88f253146184ec421`) and R2 bucket `rosendal-heritage-properties-media` are bound to this Worker.
-- PASS — the Worker does not bind the older `rosendal-heritage-enquiries` namespace or `rosendal-heritage-media` bucket.
+- PASS — dedicated R2 bucket `rosendal-heritage-properties-media` is bound to this Worker.
+- PASS — no KV namespace is bound; request throttling is handled by the product's SQLite Durable Object.
+- PASS — the Worker does not bind `rosendal-heritage-enquiries`, `rosendal-heritage-properties-enquiries` or `rosendal-heritage-media`.
 - PASS — dedicated SQLite Durable Object namespace `HeritagePlatformStore` is provisioned for this Worker.
 - PASS — no code imports, shared components, data stores or deployment dependencies from Rosendal Town.
 - PASS — the old enquiry-only `/studio` page has been removed; `/studio` redirects to the new `/operations` application.
@@ -42,7 +43,7 @@ Last checked: 2026-12-05
 - PASS — Worker version 19 uploaded.
 - PASS — version 19 receives 100% of Worker traffic.
 - PASS — `ADMIN_TOKEN` secret binding retained without placing its value in source.
-- PASS — dedicated `ENQUIRIES` KV binding retained for abuse controls.
+- PASS — request throttling is handled transactionally in the product-owned SQLite Durable Object; no KV binding is required.
 - PASS — dedicated `MEDIA` R2 binding retained.
 - PASS — Durable Object namespace `rosendal-heritage-properties_HeritagePlatformStore` created with SQLite storage.
 - PASS — separate source archive bucket `rosendal-heritage-properties-source` is product-owned and not used as a shared runtime dependency.
