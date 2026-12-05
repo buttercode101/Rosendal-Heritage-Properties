@@ -1,13 +1,13 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
-  "name": "rosendal-heritage-platform",
+  "name": "rosendal-heritage-properties",
   "main": "src/index.js",
   "compatibility_date": "2026-12-05",
   "observability": { "enabled": true },
   "kv_namespaces": [
-    { "binding": "ENQUIRIES", "id": "c792c20178d942729b5f1696d1098274" }
+    { "binding": "ENQUIRIES", "id": "fc3a06c2d7a142b88f253146184ec421" }
   ],
   "r2_buckets": [
-    { "binding": "MEDIA", "bucket_name": "rosendal-heritage-media" }
+    { "binding": "MEDIA", "bucket_name": "rosendal-heritage-properties-media" }
   ]
 }
