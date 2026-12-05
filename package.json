@@ -1,1 +1,17 @@
-{"name":"rosendal-heritage-properties","private":true,"version":"2.0.0","type":"module","scripts":{"dev":"wrangler dev","deploy":"wrangler deploy","check":"node --check src/index.js && node --check src/site.js && node tests/check-inline.mjs","test":"node tests/smoke.mjs","test:browser":"node tests/browser.mjs"},"devDependencies":{"playwright":"^1.57.0","wrangler":"^4.0.0"}}
+{
+  "name": "rosendal-heritage-properties",
+  "private": true,
+  "version": "2.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy",
+    "check": "node --check src/index.js && node --check src/site.js && node --check src/platform-store.js && node --check src/platform-ui.js && node tests/check-inline.mjs",
+    "test": "node tests/smoke.mjs",
+    "test:browser": "node tests/browser.mjs"
+  },
+  "devDependencies": {
+    "playwright": "^1.57.0",
+    "wrangler": "^4.0.0"
+  }
+}
