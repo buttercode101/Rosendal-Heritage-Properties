@@ -1,0 +1,73 @@
+import assert from "node:assert/strict";
+import { chromium } from "playwright";
+
+const base = process.env.PREVIEW_URL || "https://rosendal-heritage-platform.buttercoder-dev.workers.dev";
+const browser = await chromium.launch({headless:true});
+const errors = [];
+try {
+  const page = await browser.newPage({viewport:{width:1440,height:1000},deviceScaleFactor:1});
+  page.on("pageerror", e => errors.push(e.message));
+  await page.goto(base, {waitUntil:"networkidle",timeout:60000});
+  assert.match(await page.title(), /Rosendal Heritage Properties/);
+  const desktopOverflow = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth);
+  assert.equal(desktopOverflow,false,"desktop page has no horizontal overflow");
+  await page.screenshot({path:"artifacts/rosendal-desktop.png",fullPage:true});
+
+  await page.locator('[data-filter="small"]').click();
+  assert.equal(await page.locator(".staycard:visible").count(),2,"small-house filter");
+  await page.locator('[data-filter="family"]').click();
+  assert.equal(await page.locator(".staycard:visible").count(),3,"family-house filter");
+  await page.locator('[data-filter="group"]').click();
+  assert.equal(await page.locator(".staycard:visible").count(),1,"group-house filter");
+  await page.locator('[data-filter="all"]').click();
+  assert.equal(await page.locator(".staycard:visible").count(),6,"all-house filter");
+
+  await page.goto(base + "/stays/the-bank",{waitUntil:"networkidle"});
+  assert.match(await page.title(),/The Bank/);
+  assert.ok(await page.getByText("Built in 1911",{exact:false}).count());
+
+  await page.goto(base,{waitUntil:"networkidle"});
+  await page.locator("#plannerform").scrollIntoViewIfNeeded();
+  const addDays = n => {const d=new Date();d.setDate(d.getDate()+n);return new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,10)};
+  await page.locator("#planhouse").selectOption({label:"The Bank"});
+  await page.locator("#planguests").selectOption("2");
+  await page.locator("#planarrival").fill(addDays(3));
+  await page.locator("#plandeparture").fill(addDays(5));
+  await page.getByLabel("Wine bar").check();
+  await page.getByLabel("Art and gallery").check();
+  await page.locator("#plannerform button[type=submit]").click();
+  assert.equal(await page.locator("#planoutput").isVisible(),true,"weekend planner builds a plan");
+  assert.match(await page.locator("#planheadline").innerText(),/The Bank/);
+  await page.locator("#continueplan").click();
+  assert.equal(await page.locator("#enquirymodal").evaluate(el=>el.classList.contains("open")),true,"planner continues to enquiry");
+  assert.equal(await page.locator("#house").inputValue(),"The Bank");
+  assert.equal(await page.locator("#arrival").inputValue(),addDays(3));
+  assert.equal(await page.locator("#departure").inputValue(),addDays(5));
+  assert.equal(await page.locator("#guests").inputValue(),"2");
+  assert.equal(await page.locator("#enquiryform").evaluate(el=>el.checkValidity()),false,"required contact details still required");
+  await page.locator("#modalclose").click();
+
+  await page.setViewportSize({width:390,height:844});
+  await page.goto(base,{waitUntil:"networkidle"});
+  const mobileOverflow = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth);
+  assert.equal(mobileOverflow,false,"390px page has no horizontal overflow");
+  await page.locator("#menu").click();
+  assert.equal(await page.locator("#navlinks").isVisible(),true,"mobile navigation opens");
+  await page.locator("#navlinks a[href='/#planner']").click();
+  assert.equal(await page.locator("#navlinks").isVisible(),false,"mobile navigation closes after selection");
+  await page.screenshot({path:"artifacts/rosendal-mobile-390.png",fullPage:true});
+
+  await page.setViewportSize({width:320,height:740});
+  await page.goto(base,{waitUntil:"networkidle"});
+  const narrowOverflow = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth);
+  assert.equal(narrowOverflow,false,"320px page has no horizontal overflow");
+  await page.screenshot({path:"artifacts/rosendal-mobile-320.png",fullPage:true});
+
+  await page.goto(base+"/studio",{waitUntil:"networkidle"});
+  assert.equal(await page.locator("#login").isVisible(),true,"private workspace login shown");
+  assert.equal(await page.locator("#app").isVisible(),false,"private inbox hidden before authentication");
+  assert.equal(errors.length,0,"no uncaught browser JavaScript errors: "+errors.join("; "));
+  console.log("PASS: desktop/mobile/narrow layout, filters, property detail, weekend planner, prefilled enquiry handoff, form validation, private workspace gate and browser runtime.");
+} finally {
+  await browser.close();
+}
