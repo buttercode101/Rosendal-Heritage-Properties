@@ -13,6 +13,7 @@ export class HeritagePlatformStore extends DurableObject {
     this.sql = ctx.storage.sql;
     this.sql.exec(`
       CREATE TABLE IF NOT EXISTS platform_meta (key TEXT PRIMARY KEY, value TEXT NOT NULL);
+      CREATE TABLE IF NOT EXISTS rate_limits (bucket_key TEXT PRIMARY KEY, count INTEGER NOT NULL, expires_at INTEGER NOT NULL);
       CREATE TABLE IF NOT EXISTS properties (
         id TEXT PRIMARY KEY, slug TEXT NOT NULL UNIQUE, name TEXT NOT NULL, source_url TEXT,
         publication_status TEXT NOT NULL DEFAULT 'review_required', capacity INTEGER,
@@ -102,6 +103,18 @@ export class HeritagePlatformStore extends DurableObject {
   async fetch(request) {
     const url = new URL(request.url), path = url.pathname.replace(/\/+$/, "") || "/", method = request.method.toUpperCase();
     if (path === "/health" && method === "GET") return json({ ok: true, schemaVersion: 1, storage: "sqlite-durable-object" });
+    if (path === "/rate-limit" && method === "POST") {
+      const body = await readJson(request); if (body.error) return json(body, 400);
+      const key = clean(body.key, 160), limit = Number(body.limit), windowSeconds = Number(body.windowSeconds);
+      if (!key || !Number.isInteger(limit) || limit < 1 || limit > 100 || !Number.isInteger(windowSeconds) || windowSeconds < 30 || windowSeconds > 3600) return json({ error: "Invalid rate limit request." }, 422);
+      const now = Math.floor(Date.now() / 1000), bucket = Math.floor(now / windowSeconds), bucketKey = key + ":" + bucket;
+      const row = this.sql.exec("SELECT count FROM rate_limits WHERE bucket_key=?", bucketKey).toArray()[0];
+      if (row && row.count >= limit) return json({ allowed: false, remaining: 0, resetAt: (bucket + 1) * windowSeconds });
+      const count = (row?.count || 0) + 1;
+      this.sql.exec("INSERT INTO rate_limits(bucket_key,count,expires_at) VALUES(?,?,?) ON CONFLICT(bucket_key) DO UPDATE SET count=excluded.count,expires_at=excluded.expires_at", bucketKey, count, (bucket + 2) * windowSeconds);
+      this.sql.exec("DELETE FROM rate_limits WHERE expires_at < ?", now);
+      return json({ allowed: true, remaining: Math.max(0, limit - count), resetAt: (bucket + 1) * windowSeconds });
+    }
 
     if (path === "/bootstrap" && method === "POST") {
       const body = await readJson(request); if (body.error) return json(body, 400);
