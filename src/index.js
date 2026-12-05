@@ -96,22 +96,6 @@ async function handle(request,env){
   if(allowed===null)return json({error:"The login service is temporarily unavailable."},503);
   return isAdmin(request,env)?json({ok:true}):json({error:"Access code not recognised."},401);
  }
- if(path==="/api/admin/enquiries"&&request.method==="GET"){
-  if(!isAdmin(request,env))return json({error:"Unauthorised."},401);
-  const page=await env.ENQUIRIES.list({prefix:"enquiry:",limit:1000});
-  const rows=await Promise.all(page.keys.map(async k=>{const v=await env.ENQUIRIES.get(k.name);try{return v?JSON.parse(v):null}catch{return null}}));
-  rows.sort((a,b)=>String(b.createdAt).localeCompare(String(a.createdAt)));
-  return json({enquiries:rows.filter(Boolean),complete:!!page.list_complete});
- }
- if(path.startsWith("/api/admin/enquiries/")&&request.method==="PATCH"){
-  if(!isAdmin(request,env))return json({error:"Unauthorised."},401);
-  let body;try{body=await request.json()}catch{return json({error:"Invalid request."},400)}
-  if(!["new","contacted","confirmed","closed"].includes(body.status))return json({error:"Invalid status."},422);
-  const reference=path.slice("/api/admin/enquiries/".length);if(!/^[A-F0-9]{10}$/.test(reference))return json({error:"Not found."},404);
-  const key="enquiry:"+reference,stored=await env.ENQUIRIES.get(key);if(!stored)return json({error:"Not found."},404);
-  const record=JSON.parse(stored);record.status=body.status;record.updatedAt=new Date().toISOString();
-  await env.ENQUIRIES.put(key,JSON.stringify(record),{expirationTtl:31536000});return json({ok:true,enquiry:record});
- }
  if(path==="/api/admin/media"&&request.method==="POST"){
   if(!isAdmin(request,env))return json({error:"Unauthorised."},401);
   let data;try{data=await request.formData()}catch{return json({error:"Invalid upload."},400)}
