@@ -101,6 +101,7 @@ try {
   assert.equal(await page.locator("#search").count(),1,"private desk includes enquiry search");
   assert.equal(await page.locator("#statusfilter").count(),1,"private desk includes status filtering");
   assert.equal(await page.locator("#signout").count(),1,"private desk includes sign-out control");
+  assert.equal(await page.locator("#export").count(),1,"private desk includes CSV export");
   assert.equal(errors.length,0,"no uncaught browser JavaScript errors: "+errors.join("; "));
   console.log("PASS: desktop/mobile/narrow layout, filters, property detail, weekend planner, prefilled enquiry handoff, form validation, private workspace gate and browser runtime.");
 } finally {
