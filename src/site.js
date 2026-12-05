@@ -72,7 +72,7 @@ export const SITE_HTML = String.raw`<!doctype html>
 </form>
 <div class="planoutput hidden" id="planoutput" aria-live="polite">
 <div class="planoutputhead"><div><div class="eyebrow">A personal Rosendal outline / Planning draft</div><h3 id="planheadline">A weekend in the village.</h3><p id="plandescription"></p></div><span class="planstamp">Not a booking</span></div>
-<div class="planfacts"><div><small>Stay</small><strong id="planstay">Choose a house</strong></div><div><small>Dates</small><strong id="plandates">—</strong></div><div><small>Guests</small><strong id="planguests">—</strong></div><div><small>Duration</small><strong id="plannights">—</strong></div></div>
+<div class="planfacts"><div><small>Stay</small><strong id="planstay">Choose a house</strong></div><div><small>Dates</small><strong id="plandates">—</strong></div><div><small>Guests</small><strong id="planparty">—</strong></div><div><small>Duration</small><strong id="plannights">—</strong></div></div>
 <div class="planflow"><article><small>01 / Arrive</small><h4>Settle into the village</h4><p id="planarrivalnote"></p></article><article><small>02 / Explore</small><h4>Make room for what matters</h4><p id="planexplorenote"></p></article><article><small>03 / Depart</small><h4>Leave at your own pace</h4><p id="plandeparturenote"></p></article></div>
 <div class="planactions"><button class="primary" type="button" id="continueplan">Send this plan as an enquiry ↗</button><button type="button" id="copyplan">Create shareable trip link ↗</button><button type="button" id="printplan">Print / save PDF ↗</button></div>
 <p id="sharelink" class="planfine" aria-live="polite"></p>
@@ -133,7 +133,7 @@ function renderPlan(plan,shouldScroll=true){
  $('#plandescription').textContent='A personal outline for '+plan.guests+' guest'+(plan.guests==='1'?'':'s')+', from '+formatPlanDate(plan.arrival)+' to '+formatPlanDate(plan.departure)+'.';
  $('#planstay').textContent=plan.property;
  $('#plandates').textContent=formatPlanDate(plan.arrival)+' — '+formatPlanDate(plan.departure);
- $('#planguests').textContent=plan.guests+' guest'+(plan.guests==='1'?'':'s');
+ $('#planparty').textContent=plan.guests+' guest'+(plan.guests==='1'?'':'s');
  $('#plannights').textContent=nights+' night'+(nights===1?'':'s');
  $('#planarrivalnote').textContent='Make your way to '+plan.property+' and settle in. Confirm arrival time, directions and access with the host before travelling.';
  $('#planexplorenote').textContent=plan.ideas.length?plan.ideas.join(' · ')+'. Check opening times and visit arrangements directly.':'Keep the day open for a village walk, a long meal and time to enjoy your house.';
