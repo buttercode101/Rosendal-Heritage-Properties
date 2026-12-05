@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 
-const base = process.env.PREVIEW_URL || "https://rosendal-heritage-platform.buttercoder-dev.workers.dev";
+const base = process.env.PREVIEW_URL || "https://rosendal-heritage-properties.buttercoder-dev.workers.dev";
 async function get(path) {
   const response = await fetch(base + path, { redirect: "follow" });
   return { response, text: await response.text() };
