@@ -264,6 +264,7 @@ try {
     await uiJourneyCard.locator("select").selectOption("completed");
     await uiJourneyCard.locator("button").click();
     await page.waitForFunction(() => { const card = [...document.querySelectorAll("#journeycards .record")].find(el => el.textContent.includes("UI QA Guest")); return card?.querySelector("select")?.value === "completed"; }, null, { timeout: 10000 });
+    assert.match(await page.locator("#journeylink").innerText(), /Guest access revoked/, "the last-issued link is clearly marked inactive");
     const uiJourneyToken = uiJourneyUrl.split("/").pop();
     assert.equal(await request("/api/platform/guest-journeys/" + uiJourneyToken).then(r => r.status), 410, "closed guest journey revokes portal access");
     assert.equal((await request("/api/platform/guest-journeys/" + uiJourneyToken + "/requests", { method: "POST", body: { type: "question", message: "A closed journey must not accept requests." } })).status, 410, "closed guest journey cannot receive new requests");
