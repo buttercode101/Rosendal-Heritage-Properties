@@ -7,7 +7,7 @@ Last checked: 2026-12-05
 - PASS — dedicated repository: `buttercode101/Rosendal-Heritage-Properties`.
 - PASS — dedicated Cloudflare Worker: `rosendal-heritage-properties`.
 - PASS — dedicated R2 bucket `rosendal-heritage-properties-media` is bound to this Worker.
-- PASS — no KV namespace is bound; request throttling is handled by the product's SQLite Durable Object.
+- PASS — no KV namespace is bound; public request throttling and admin login limits use the product's SQLite Durable Object.
 - PASS — the Worker does not bind `rosendal-heritage-enquiries`, `rosendal-heritage-properties-enquiries` or `rosendal-heritage-media`.
 - PASS — dedicated SQLite Durable Object namespace `HeritagePlatformStore` is provisioned for this Worker.
 - PASS — no code imports, shared components, data stores or deployment dependencies from Rosendal Town.
@@ -40,10 +40,10 @@ Last checked: 2026-12-05
 
 ## Cloudflare deployment
 
-- PASS — Worker version 19 uploaded.
-- PASS — version 19 receives 100% of Worker traffic.
+- PASS — Worker version 20 uploaded.
+- PASS — version 20 receives 100% of Worker traffic.
 - PASS — `ADMIN_TOKEN` secret binding retained without placing its value in source.
-- PASS — request throttling is handled transactionally in the product-owned SQLite Durable Object; no KV binding is required.
+- PASS — request throttling and login protection are handled transactionally in the product-owned SQLite Durable Object; no KV binding is required.
 - PASS — dedicated `MEDIA` R2 binding retained.
 - PASS — Durable Object namespace `rosendal-heritage-properties_HeritagePlatformStore` created with SQLite storage.
 - PASS — separate source archive bucket `rosendal-heritage-properties-source` is product-owned and not used as a shared runtime dependency.
