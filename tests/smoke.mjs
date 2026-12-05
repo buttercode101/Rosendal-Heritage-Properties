@@ -31,6 +31,7 @@ assert.ok(home.text.includes("Build my Rosendal plan"), "interactive weekend pla
 assert.ok(home.text.includes("Create shareable trip link"), "shareable plan link action is deployed");
 assert.ok(home.text.includes("Print / save PDF"), "printable itinerary action is deployed");
 assert.ok(home.text.includes("Plan a stay"), "planner is reachable from primary navigation");
+assert.ok(home.text.includes('href="/experiences"'), "public destination experiences have their own route");
 assert.ok(home.text.includes("Capacity on request"), "public property cards do not invent occupancy limits");
 assert.ok(!home.text.includes("Pet friendly"), "public property cards do not assert unapproved pet policies");
 assert.ok(home.text.includes("#e14f36"), "new vermilion identity is deployed");
@@ -131,6 +132,7 @@ assert.ok(robots.text.includes("Disallow: /plan"));
 assert.ok(robots.text.split("\n").length >= 7, "robots directives are newline separated");
 const sitemap = await get("/sitemap.xml");
 assert.equal(sitemap.response.status, 200);
-assert.equal((sitemap.text.match(/<url>/g) || []).length, 7);
+assert.equal((sitemap.text.match(/<url>/g) || []).length, 8);
+assert.ok(sitemap.text.includes("/experiences"), "public experiences catalogue is included in the sitemap");
 
-console.log("PASS: health, storage bindings, six property records, homepage, six detail routes, private workspace gate, unauthenticated API protection, enquiry validation, platform database, host auth, guest and trip shells, PWA manifest/service worker, robots and sitemap.");
+console.log("PASS: health, storage bindings, six property records, homepage, six detail routes, private Field Office gate, public experiences catalogue, unauthenticated API protection, enquiry validation, platform database, host auth, guest and trip shells, PWA manifest/service worker, robots and sitemap.");
