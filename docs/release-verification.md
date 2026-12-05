@@ -38,12 +38,12 @@ Last checked: 2026-12-05
 - PASS — embedded browser scripts parse.
 - PASS — smoke and Playwright test source files parse.
 - PASS — Wrangler configuration parses.
-- PASS — GitHub Actions run 179 completed static checks, local SQLite/Playwright E2E, deployed smoke tests and live browser tests against Worker version 23.
+- PASS — GitHub Actions run 179 passed against Worker version 23. Version 25 adds a host-facing guest-link revocation message and is awaiting its own full CI/browser run.
 
 ## Cloudflare deployment
 
-- PASS — Worker version 24 uploaded.
-- PASS — version 24 receives 100% of Worker traffic.
+- PASS — Worker version 25 uploaded.
+- PASS — version 25 receives 100% of Worker traffic.
 - PASS — `ADMIN_TOKEN` secret binding retained without placing its value in source.
 - PASS — request throttling and login protection are handled transactionally in the product-owned SQLite Durable Object; no KV binding is required.
 - PASS — dedicated `MEDIA` R2 binding retained.
