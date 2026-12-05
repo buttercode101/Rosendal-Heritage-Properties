@@ -23,7 +23,7 @@ export class HeritagePlatformStore extends DurableObject {
       CREATE TABLE IF NOT EXISTS experiences (
         id TEXT PRIMARY KEY, slug TEXT NOT NULL UNIQUE, name TEXT NOT NULL, category TEXT NOT NULL,
         description TEXT NOT NULL DEFAULT '', location TEXT NOT NULL DEFAULT '', partner_name TEXT NOT NULL DEFAULT '',
-        partner_contact TEXT, source_url TEXT, permission_status TEXT NOT NULL DEFAULT 'not_requested',
+        partner_contact TEXT, source_url TEXT, permission_status TEXT NOT NULL DEFAULT 'not_requested', permission_evidence TEXT, permission_approved_at TEXT,
         publication_status TEXT NOT NULL DEFAULT 'draft', booking_mode TEXT NOT NULL DEFAULT 'enquiry',
         price_minor INTEGER, currency TEXT, duration_minutes INTEGER, operational_notes TEXT,
         created_at TEXT NOT NULL, updated_at TEXT NOT NULL
@@ -75,6 +75,8 @@ export class HeritagePlatformStore extends DurableObject {
       CREATE INDEX IF NOT EXISTS idx_journeys_property ON guest_journeys(property_id, arrival);
     `);
     try { this.sql.exec("ALTER TABLE enquiries ADD COLUMN experience_id TEXT"); } catch {}
+    try { this.sql.exec("ALTER TABLE experiences ADD COLUMN permission_evidence TEXT"); } catch {}
+    try { this.sql.exec("ALTER TABLE experiences ADD COLUMN permission_approved_at TEXT"); } catch {}
     this.sql.exec("INSERT OR IGNORE INTO platform_meta(key,value) VALUES('schema_version','1')");
   }
 
@@ -136,7 +138,7 @@ export class HeritagePlatformStore extends DurableObject {
     }
 
     if (path === "/public/experiences" && method === "GET") {
-      return json({ experiences: this.sql.exec("SELECT slug,name,category,description,location,booking_mode,price_minor,currency,duration_minutes FROM experiences WHERE publication_status='published' AND permission_status='approved' ORDER BY name").toArray() });
+      return json({ experiences: this.sql.exec("SELECT slug,name,category,description,location,booking_mode,price_minor,currency,duration_minutes FROM experiences WHERE publication_status='published' AND permission_status='approved' AND permission_evidence IS NOT NULL AND TRIM(permission_evidence)<>'' ORDER BY name").toArray() });
     }
     if (path === "/overview" && method === "GET") return json(this.overview());
     if (path === "/properties" && method === "GET") return json({ properties: this.properties() });
@@ -306,9 +308,15 @@ export class HeritagePlatformStore extends DurableObject {
       const id = clean(path.slice("/experiences/".length), 80), body = await readJson(request); if (body.error) return json(body, 400);
       const row = this.sql.exec("SELECT * FROM experiences WHERE id=? OR slug=? LIMIT 1", id, id).toArray()[0]; if (!row) return json({ error: "Experience not found." }, 404);
       const permission = ["not_requested","pending","approved","rejected"].includes(body.permissionStatus) ? body.permissionStatus : row.permission_status;
-      const publication = body.publicationStatus === "published" && permission === "approved" ? "published" : (body.publicationStatus === "archived" ? "archived" : "draft");
-      this.sql.exec("UPDATE experiences SET permission_status=?,publication_status=?,updated_at=? WHERE id=?", permission, publication, isoNow(), row.id);
-      this.audit("host", "update_experience_approval", "experience", row.id, { permission, publication });
+      const evidence = body.permissionEvidence === undefined ? row.permission_evidence : clean(body.permissionEvidence, 500);
+      if (permission === "approved" && !evidence) return json({ error: "Record the partner's approval evidence before approving this listing." }, 422);
+      let publication = ["draft","published","archived"].includes(body.publicationStatus) ? body.publicationStatus : row.publication_status;
+      if (publication === "published" && (permission !== "approved" || !evidence)) return json({ error: "A listing needs documented partner approval before publication." }, 422);
+      if (permission !== "approved" && publication === "published") publication = "draft";
+      const approvedAt = permission === "approved" ? (row.permission_approved_at || isoNow()) : null;
+      this.sql.exec("UPDATE experiences SET permission_status=?,permission_evidence=?,permission_approved_at=?,publication_status=?,updated_at=? WHERE id=?",
+        permission, evidence || null, approvedAt, publication, isoNow(), row.id);
+      this.audit("host", "update_experience_approval", "experience", row.id, { permission, publication, evidenceRecorded: !!evidence });
       return json({ ok: true, experience: this.sql.exec("SELECT * FROM experiences WHERE id=?", row.id).one() });
     }
     if (path === "/audit" && method === "GET") return json({ events: this.sql.exec("SELECT * FROM audit_events ORDER BY created_at DESC LIMIT 100").toArray() });
