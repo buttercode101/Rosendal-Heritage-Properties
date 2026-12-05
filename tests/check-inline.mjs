@@ -1,22 +1,24 @@
 import fs from "node:fs";
 import assert from "node:assert/strict";
 
-const source=fs.readFileSync("src/site.js","utf8");
-function template(name,nextName){
-  const startToken="export const "+name+" = String.raw`";
-  const start=source.indexOf(startToken);
-  assert.notEqual(start,-1,"template "+name+" exists");
-  const bodyStart=start+startToken.length;
-  const endToken="`;";
-  const next=nextName?source.indexOf("export const "+nextName,bodyStart):source.length;
-  const end=source.lastIndexOf(endToken,next);
-  assert.ok(end>bodyStart,"template "+name+" closes");
-  return source.slice(bodyStart,end);
-}
-for(const [name,next] of [["SITE_HTML","STUDIO_HTML"],["STUDIO_HTML","MANIFEST"]]){
-  const html=template(name,next);
-  const scripts=[...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map(m=>m[1]);
-  assert.ok(scripts.length>0,name+" contains an inline script");
-  scripts.forEach((script,i)=>new Function(script));
-  console.log("PASS: "+name+" inline script syntax ("+scripts.length+" script(s))");
+const templates = [
+  ["src/site.js", "SITE_HTML"],
+  ["src/site.js", "STUDIO_HTML"],
+  ["src/platform-ui.js", "OPERATIONS_HTML"],
+  ["src/platform-ui.js", "TRIP_HTML"],
+  ["src/platform-ui.js", "JOURNEY_HTML"]
+];
+for (const [file, name] of templates) {
+  const source = fs.readFileSync(file, "utf8");
+  const startToken = "export const " + name + " = String.raw`";
+  const start = source.indexOf(startToken);
+  assert.notEqual(start, -1, "template " + name + " exists");
+  const bodyStart = start + startToken.length;
+  const end = source.indexOf("`;", bodyStart);
+  assert.ok(end > bodyStart, "template " + name + " closes");
+  const html = source.slice(bodyStart, end);
+  const scripts = [...html.matchAll(/<script>([\\s\\S]*?)<\\/script>/g)].map(match => match[1]);
+  assert.ok(scripts.length > 0, name + " contains an inline script");
+  scripts.forEach((script, index) => new Function(script));
+  console.log("PASS: " + name + " inline script syntax (" + scripts.length + " script(s))");
 }
