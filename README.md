@@ -73,6 +73,7 @@ Do not copy credentials into source control or reuse resources from another prod
 
 ```sh
 npm install
+npx playwright install chromium
 npm run dev
 npm run check
 npm test
@@ -80,16 +81,14 @@ npm run test:browser
 npm run deploy
 ```
 
-The CI workflow checks module syntax, embedded browser scripts, deployed API/route smoke tests and Playwright responsive browser coverage. A CI run that started before the platform deployment is not evidence about the new deployment; rerun it against the deployed version.
+The CI workflow checks module syntax, embedded browser scripts, isolated SQLite and authenticated Field Office browser workflows, deployed API/route smoke tests and live Playwright responsive browser coverage. Run 170 passed against Worker version 22.
 
 ## Remaining launch gates
 
-1. Verify the deployed Worker and all public/private flows in a real browser at desktop and 320/375/390/768/1120px.
-2. Complete authenticated end-to-end tests for enquiry progression, quotes, task management, guest-journey creation, guest requests, experience approvals and audit history.
-3. Confirm property content, capacities, rates, rules and photo usage rights with the client.
-4. Identify the existing PMS/channel manager and integrate it before any live availability or booking claim.
-5. Approve partner permissions and commercial terms before publishing destination experiences.
-6. Add approved transactional email/WhatsApp delivery, POPIA notice, retention policy and staff identity/RBAC before handling real guest traffic.
-7. Connect and verify the production domain and DNS/TLS.
+1. Confirm property content, capacities, rates, house rules and photo usage rights with the client.
+2. Identify the existing PMS/channel manager and integrate it before any live availability or booking claim.
+3. Obtain documented partner permissions and commercial terms before publishing destination experiences.
+4. Configure approved transactional email/WhatsApp delivery, POPIA notice, retention/deletion policy and staff identity/RBAC before handling real guest traffic.
+5. Connect and verify the production domain and DNS/TLS.
 
 See `docs/release-verification.md` for the current evidence and limitations.
