@@ -33,7 +33,7 @@ export const SITE_HTML = String.raw`<!doctype html>
 <div class="topline"><div class="shell"><span>Rosendal · Eastern Free State · South Africa</span><span>Six houses. One village. <a href="#collection">Explore ↓</a></span></div></div>
 <header class="header"><div class="shell nav">
 <a class="wordmark" href="/" aria-label="Rosendal Heritage Properties home"><span class="seal">R</span><span><strong>Rosendal Heritage</strong><small>Properties · Since 2012</small></span></a>
-<nav class="navlinks" id="navlinks" aria-label="Main navigation"><a href="/#collection">The houses</a><a href="/#story">Our story</a><a href="/#village">The village</a><a href="/#contact">Contact</a></nav>
+<nav class="navlinks" id="navlinks" aria-label="Main navigation"><a href="/#collection">The houses</a><a href="/#story">Our story</a><a href="/#village">The village</a><a href="/#planner">Plan a stay</a><a href="/#contact">Contact</a></nav>
 <a class="navcta" href="#enquire" data-enquire>Make an enquiry ↗</a><button class="menu" id="menu" aria-label="Open menu" aria-expanded="false">☰</button>
 </div></header>
 <main id="main">
