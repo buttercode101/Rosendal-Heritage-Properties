@@ -47,6 +47,7 @@ assert.ok(studio.text.includes('name="robots" content="noindex,nofollow"'), "pri
 assert.ok(studio.text.includes('id="search"'), "private desk includes enquiry search");
 assert.ok(studio.text.includes('id="statusfilter"'), "private desk includes status filters");
 assert.ok(studio.text.includes('id="signout"'), "private desk includes sign out");
+assert.ok(studio.text.includes('id="export"'), "private desk includes filtered CSV export");
 assert.ok(studio.text.includes(".hidden{display:none!important}"), "private inbox has a hidden pre-auth state");
 
 const directEnquiry = await get("/enquire?house=The%20Bank");
