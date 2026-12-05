@@ -70,6 +70,12 @@ const overCapacity = await fetch(base + "/api/enquiries", {
   body: JSON.stringify({name:"QA Tester",email:"qa@example.test",phone:"+27820000000",property:"The Bank",arrival:"2027-01-10",departure:"2027-01-12",guests:7,pets:"No",message:""})
 });
 assert.equal(overCapacity.status, 422, "over-capacity request rejected without writing a record");
+const honeypot = await fetch(base + "/api/enquiries", {
+  method: "POST", headers: {"content-type":"application/json"},
+  body: JSON.stringify({website:"https://spam.example"})
+});
+assert.equal(honeypot.status, 201, "honeypot submissions are silently accepted");
+assert.equal(JSON.parse(await honeypot.text()).reference, "", "honeypot submission creates no enquiry reference");
 
 const manifest = await get("/manifest.webmanifest");
 assert.equal(manifest.response.status, 200);
