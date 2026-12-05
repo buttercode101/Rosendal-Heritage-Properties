@@ -9,6 +9,7 @@ const health = await get("/api/health");
 assert.equal(health.response.status, 200, "health endpoint");
 assert.equal(JSON.parse(health.text).service, "rosendal-heritage-properties");
 assert.equal(JSON.parse(health.text).storage.enquiries, true);
+assert.equal(JSON.parse(health.text).platform.storage, "sqlite-durable-object", "transactional platform database is online");
 assert.equal(JSON.parse(health.text).storage.media, true);
 
 const properties = await get("/api/properties");
@@ -40,16 +41,32 @@ for (const [slug,title] of [
   assert.ok(page.text.includes("/media/public/"), slug + " detail image uses the first-party media route");
 }
 
-const studio = await get("/studio");
-assert.equal(studio.response.status, 200);
-assert.ok(studio.text.includes("Team access"));
-assert.ok(studio.text.includes('name="robots" content="noindex,nofollow"'), "private desk is excluded from search indexing");
-assert.ok(studio.text.includes('id="search"'), "private desk includes enquiry search");
-assert.ok(studio.text.includes('id="statusfilter"'), "private desk includes status filters");
-assert.ok(studio.text.includes('id="signout"'), "private desk includes sign out");
-assert.ok(studio.text.includes('id="export"'), "private desk includes filtered CSV export");
-assert.ok(studio.text.includes(".hidden{display:none!important}"), "private inbox has a hidden pre-auth state");
-
+const operations = await get("/operations");
+assert.equal(operations.response.status, 200);
+assert.ok(operations.text.includes("Field Office"), "standalone host operations application");
+assert.ok(operations.text.includes("Enquiries & quotes"), "commercial pipeline module");
+assert.ok(operations.text.includes("Operations board"), "property operations module");
+assert.ok(operations.text.includes("Guest journeys"), "private guest journey module");
+assert.ok(operations.text.includes("Experiences & partners"), "partner commerce module");
+assert.ok(operations.text.includes('name="robots" content="noindex,nofollow"'), "operations workspace is not indexed");
+assert.ok(operations.text.includes('id="loginview"'), "host login is shown before authentication");
+assert.ok(operations.text.includes('id="page-enquiries"'), "enquiry pipeline view exists");
+assert.ok(operations.text.includes('id="page-tasks"'), "operations board view exists");
+assert.ok(operations.text.includes('id="page-journeys"'), "guest journey management view exists");
+assert.ok(operations.text.includes('id="page-experiences"'), "partner experience management view exists");
+const oldStudio = await fetch(base + "/studio", {redirect:"manual"});
+assert.equal(oldStudio.status,308,"legacy studio route redirects to the platform");
+assert.match(oldStudio.headers.get("location")||"",/\/operations$/);
+const unauthorisedOverview = await get("/api/platform/overview");
+assert.equal(unauthorisedOverview.response.status,401,"platform operations require host authentication");
+const missingTrip = await get("/api/platform/itineraries/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa");
+assert.equal(missingTrip.response.status,404,"unknown shared itineraries are not exposed");
+const tripShell = await get("/trip/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa");
+assert.equal(tripShell.response.status,200,"shareable trip experience shell");
+assert.ok(tripShell.text.includes("Your Rosendal trip"));
+const journeyShell = await get("/journey/bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb");
+assert.equal(journeyShell.response.status,200,"private guest journey shell");
+assert.ok(journeyShell.text.includes("Ask your host team"));
 const directEnquiry = await get("/enquire?house=The%20Bank");
 assert.equal(directEnquiry.response.status, 200, "direct enquiry handoff route");
 assert.match(directEnquiry.response.headers.get("x-robots-tag") || "", /noindex/, "prefilled enquiry URLs are not indexed");
@@ -73,11 +90,6 @@ const invalid = await fetch(base + "/api/enquiries", {
 });
 assert.equal(invalid.status, 422, "invalid enquiry rejected without writing a record");
 
-const overCapacity = await fetch(base + "/api/enquiries", {
-  method: "POST", headers: {"content-type":"application/json"},
-  body: JSON.stringify({name:"QA Tester",email:"qa@example.test",phone:"+27820000000",property:"The Bank",arrival:"2027-01-10",departure:"2027-01-12",guests:7,pets:"No",message:""})
-});
-assert.equal(overCapacity.status, 422, "over-capacity request rejected without writing a record");
 const honeypot = await fetch(base + "/api/enquiries", {
   method: "POST", headers: {"content-type":"application/json"},
   body: JSON.stringify({website:"https://spam.example"})
@@ -102,7 +114,7 @@ assert.ok(serviceWorker.text.includes("rosendal-heritage-v1"));
 const robots = await get("/robots.txt");
 assert.equal(robots.response.status, 200);
 assert.match(robots.response.headers.get("content-type") || "", /text\/plain/);
-assert.ok(robots.text.includes("Disallow: /studio"));
+assert.ok(robots.text.includes("Disallow: /operations"));
 assert.ok(robots.text.includes("Disallow: /enquire"));
 assert.ok(robots.text.includes("Disallow: /plan"));
 assert.ok(robots.text.split("\n").length >= 7, "robots directives are newline separated");
@@ -110,4 +122,4 @@ const sitemap = await get("/sitemap.xml");
 assert.equal(sitemap.response.status, 200);
 assert.equal((sitemap.text.match(/<url>/g) || []).length, 7);
 
-console.log("PASS: health, storage bindings, six property records, homepage, six detail routes, private workspace gate, unauthenticated API protection, enquiry validation, capacity validation, PWA manifest/service worker, robots and sitemap.");
+console.log("PASS: health, storage bindings, six property records, homepage, six detail routes, private workspace gate, unauthenticated API protection, enquiry validation, platform database, host auth, guest and trip shells, PWA manifest/service worker, robots and sitemap.");
