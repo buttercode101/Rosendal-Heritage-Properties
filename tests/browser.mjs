@@ -95,15 +95,24 @@ try {
   assert.equal(narrowOverflow,false,"320px page has no horizontal overflow");
   await page.screenshot({path:"artifacts/rosendal-mobile-320.png",fullPage:true});
 
-  await page.goto(base+"/studio",{waitUntil:"networkidle"});
-  assert.equal(await page.locator("#login").isVisible(),true,"private workspace login shown");
-  assert.equal(await page.locator("#app").isVisible(),false,"private inbox hidden before authentication");
-  assert.equal(await page.locator("#search").count(),1,"private desk includes enquiry search");
-  assert.equal(await page.locator("#statusfilter").count(),1,"private desk includes status filtering");
-  assert.equal(await page.locator("#signout").count(),1,"private desk includes sign-out control");
-  assert.equal(await page.locator("#export").count(),1,"private desk includes CSV export");
+  await page.goto(base+"/operations",{waitUntil:"networkidle"});
+  assert.match(await page.title(),/Field Office/,"standalone host operations application");
+  assert.equal(await page.locator("#loginview").isVisible(),true,"host login shown before authentication");
+  assert.equal(await page.locator("#app").isVisible(),false,"operational data hidden before authentication");
+  for (const id of ["page-overview","page-enquiries","page-tasks","page-guestrequests","page-journeys","page-properties","page-experiences","page-activity"]) {
+    assert.equal(await page.locator("#"+id).count(),1,"platform module exists: "+id);
+  }
+  assert.equal(await page.locator("[data-tab]").count(),8,"all platform modules have navigation");
+  for (const width of [1440,1120,768,390,375,320]) {
+    await page.setViewportSize({width,height:900});
+    assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>window.innerWidth),false,width+"px Field Office login has no horizontal overflow");
+  }
+  await page.setViewportSize({width:1440,height:1000});
+  await page.screenshot({path:"artifacts/rosendal-field-office-login.png",fullPage:true});
+  await page.setViewportSize({width:390,height:844});
+  await page.screenshot({path:"artifacts/rosendal-field-office-mobile.png",fullPage:true});
   assert.equal(errors.length,0,"no uncaught browser JavaScript errors: "+errors.join("; "));
-  console.log("PASS: desktop/mobile/narrow layout, filters, property detail, weekend planner, prefilled enquiry handoff, form validation, private workspace gate and browser runtime.");
+  console.log("PASS: public guest discovery, itinerary interactions, direct enquiry handoff, responsive Field Office shell, platform module routes and browser runtime.");
 } finally {
   await browser.close();
 }
