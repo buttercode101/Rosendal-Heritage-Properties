@@ -167,7 +167,11 @@ try {
   const deniedPublish = await request("/api/platform/experiences/" + experienceId, {
     method: "PATCH", headers: auth, body: { publicationStatus: "published" }
   });
-  assert.equal(deniedPublish.data.experience.publication_status, "draft", "partner experience cannot publish before permission");
+  assert.equal(deniedPublish.status, 422, "partner experience cannot publish while permission is pending");
+  const deniedApproval = await request("/api/platform/experiences/" + experienceId, {
+    method: "PATCH", headers: auth, body: { permissionStatus: "approved", publicationStatus: "published" }
+  });
+  assert.equal(deniedApproval.status, 422, "approval cannot be recorded without evidence");
   const approved = await request("/api/platform/experiences/" + experienceId, {
     method: "PATCH", headers: auth, body: { permissionStatus: "approved", permissionEvidence: "Partner approval email confirmed 2026-12-05", publicationStatus: "published" }
   });
