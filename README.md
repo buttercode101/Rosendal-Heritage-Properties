@@ -42,8 +42,7 @@ The host workspace is called **Field Office**. It is an authenticated applicatio
 ## Cloudflare architecture
 
 - **Workers:** application/API runtime.
-- **SQLite-backed Durable Object:** isolated relational platform store for properties, experiences, itineraries, enquiries, guest journeys, guest requests, operations tasks and audit events. It provides strongly consistent transactional storage for the single-property operator workflow.
-- **SQLite Durable Object:** transactional request throttling and login protection as well as the business-record ledger; there is no KV runtime binding.
+- **SQLite-backed Durable Object:** isolated relational platform store for properties, experiences, itineraries, enquiries, guest journeys, guest requests, operations tasks, audit events and transactional request throttling/login protection. It provides strongly consistent storage for the single-property operator workflow; there is no KV runtime binding.
 - **R2:** property media cache and authenticated uploads.
 - **PWA:** installable public discovery surface; private host and guest routes are not indexed.
 
