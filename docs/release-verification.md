@@ -19,7 +19,8 @@ Last checked: 2026-12-05
 - PASS — executed the actual Worker handler with isolated mock KV/R2 bindings:
   - health response and storage binding presence;
   - six property records;
-  - homepage, planner and property detail response;
+  - homepage, shareable itinerary route, printable plan controls and property detail response;
+  - noindex headers and crawl exclusions for personalised plan and enquiry URLs;
   - private desk markup and search controls;
   - unauthenticated inbox rejection;
   - invalid enquiry and invalid pet preference rejection;
@@ -32,8 +33,8 @@ The isolated handler test validates application logic, not the live Cloudflare n
 
 ## Cloudflare release
 
-- PASS — Worker version 8 uploaded successfully.
-- PASS — version 8 is receiving 100% of Worker traffic.
+- PASS — Worker version 9 uploaded successfully.
+- PASS — version 9 is receiving 100% of Worker traffic.
 - PASS — `ADMIN_TOKEN` secret binding retained.
 - PASS — dedicated `ENQUIRIES` KV binding retained.
 - PASS — dedicated `MEDIA` R2 binding retained.
