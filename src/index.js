@@ -27,10 +27,11 @@ const PUBLIC_ASSETS={
 const json=(d,s=200)=>new Response(JSON.stringify(d),{status:s,headers:{"content-type":"application/json; charset=utf-8","cache-control":"no-store","x-content-type-options":"nosniff"}});
 const html=(s,cache="no-cache, must-revalidate")=>new Response(s,{headers:{"content-type":"text/html; charset=utf-8","cache-control":cache,"x-content-type-options":"nosniff","referrer-policy":"strict-origin-when-cross-origin","permissions-policy":"camera=(),microphone=(),geolocation=()","content-security-policy":"default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: https://rosendalheritageproperties.co.za; connect-src 'self'; object-src 'none'; base-uri 'self'; frame-ancestors 'none'"}});
 const clean=(v,n)=>String(v||"").trim().slice(0,n);
+async function clientHash(r){const ip=r.headers.get("cf-connecting-ip")||"unknown",digest=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(ip));return Array.from(new Uint8Array(digest),b=>b.toString(16).padStart(2,"0")).join("").slice(0,32)}
 function equalSecret(a,b){if(typeof a!=="string"||typeof b!=="string"||a.length!==b.length)return false;let d=0;for(let i=0;i<a.length;i++)d|=a.charCodeAt(i)^b.charCodeAt(i);return d===0}
 function isAdmin(r,e){const h=r.headers.get("authorization")||"";return equalSecret(h.startsWith("Bearer ")?h.slice(7):"",e.ADMIN_TOKEN||"")}
-async function adminFailureKey(r){const ip=r.headers.get("cf-connecting-ip")||"unknown",digest=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(ip));return "admin-failure:"+Array.from(new Uint8Array(digest),b=>b.toString(16).padStart(2,"0")).join("").slice(0,32)}
-async function rateLimit(r,e){const ip=r.headers.get("cf-connecting-ip")||"unknown",bucket=Math.floor(Date.now()/60000),key="limit:"+ip+":"+bucket;const n=Number(await e.ENQUIRIES.get(key)||0);if(n>=4)return false;await e.ENQUIRIES.put(key,String(n+1),{expirationTtl:180});return true}
+async function adminFailureKey(r){return "admin-failure:"+await clientHash(r)}
+async function rateLimit(r,e){const bucket=Math.floor(Date.now()/60000),key="limit:"+await clientHash(r)+":"+bucket;const n=Number(await e.ENQUIRIES.get(key)||0);if(n>=4)return false;await e.ENQUIRIES.put(key,String(n+1),{expirationTtl:180});return true}
 function validDate(s){if(!/^\d{4}-\d{2}-\d{2}$/.test(s))return false;const d=new Date(s+"T12:00:00");return !Number.isNaN(d.getTime())&&d.toISOString().slice(0,10)===s}
 async function handle(request,env){
  const url=new URL(request.url),path=url.pathname;
@@ -48,7 +49,7 @@ async function handle(request,env){
   if(clean(body.website,200))return json({ok:true,reference:""} ,201);
   const name=clean(body.name,90),email=clean(body.email,160).toLowerCase(),phone=clean(body.phone,35),property=clean(body.property,40),arrival=clean(body.arrival,10),departure=clean(body.departure,10),guests=Number(body.guests),pets=clean(body.pets,20),message=clean(body.message,1200);
   const selected=PROPERTIES.find(p=>p.name===property);
-  if(name.length<2||!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)||phone.replace(/\D/g,"").length<7||(!selected&&property!=="Help me choose")||!validDate(arrival)||!validDate(departure)||departure<=arrival||!Number.isInteger(guests)||guests<1||guests>12)return json({error:"Please check your name, email, phone, house, dates and guest count."},422);
+  if(name.length<2||!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)||phone.replace(/\D/g,"").length<7||(!selected&&property!=="Help me choose")||!["No","Yes","Ask me"].includes(pets)||!validDate(arrival)||!validDate(departure)||departure<=arrival||!Number.isInteger(guests)||guests<1||guests>12)return json({error:"Please check your name, email, phone, house, dates and guest count."},422);
   const today=new Date().toISOString().slice(0,10);if(arrival<today)return json({error:"Arrival must be today or a future date."},422);
   if(selected&&guests>selected.capacity&&property!=="The Post Office")return json({error:"That guest count is above the published capacity for "+property+". Choose another house or select Help me choose."},422);
   const reference=crypto.randomUUID().replaceAll("-","").slice(0,10).toUpperCase();
