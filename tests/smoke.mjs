@@ -51,7 +51,13 @@ assert.ok(studio.text.includes(".hidden{display:none!important}"), "private inbo
 
 const directEnquiry = await get("/enquire?house=The%20Bank");
 assert.equal(directEnquiry.response.status, 200, "direct enquiry handoff route");
+assert.match(directEnquiry.response.headers.get("x-robots-tag") || "", /noindex/, "prefilled enquiry URLs are not indexed");
 assert.ok(directEnquiry.text.includes("updateDepartureMinimum"), "direct enquiry prefill updates date constraints");
+const sharedPlan = await get("/plan?house=The%20Bank&arrival=2027-01-10&departure=2027-01-12&guests=2&idea=Wine%20bar");
+assert.equal(sharedPlan.response.status, 200, "shareable itinerary route");
+assert.match(sharedPlan.response.headers.get("x-robots-tag") || "", /noindex/, "personal itinerary URLs are not indexed");
+assert.ok(sharedPlan.text.includes("Copy shareable plan link"), "shareable itinerary controls are present");
+assert.ok(sharedPlan.text.includes("Print / save PDF"), "printable itinerary control is present");
 
 const protectedInbox = await get("/api/admin/enquiries");
 assert.equal(protectedInbox.response.status, 401, "admin inbox rejects unauthenticated requests");
@@ -96,7 +102,9 @@ const robots = await get("/robots.txt");
 assert.equal(robots.response.status, 200);
 assert.match(robots.response.headers.get("content-type") || "", /text\/plain/);
 assert.ok(robots.text.includes("Disallow: /studio"));
-assert.ok(robots.text.split("\n").length >= 5, "robots directives are newline separated");
+assert.ok(robots.text.includes("Disallow: /enquire"));
+assert.ok(robots.text.includes("Disallow: /plan"));
+assert.ok(robots.text.split("\n").length >= 7, "robots directives are newline separated");
 const sitemap = await get("/sitemap.xml");
 assert.equal(sitemap.response.status, 200);
 assert.equal((sitemap.text.match(/<url>/g) || []).length, 7);
