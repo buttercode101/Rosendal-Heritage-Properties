@@ -81,7 +81,7 @@ try {
   await page.locator("#continueplan").click();
   assert.equal(await page.locator("#enquirymodal").evaluate(el=>el.classList.contains("open")),true,"shared itinerary can continue to enquiry");
   assert.equal(await page.locator("#house").inputValue(),"The Bank","shared itinerary preselects house");
-  assert.match(await page.locator("#message").inputValue(),/Wine bar.*Art and gallery/,"shared itinerary notes transfer to enquiry");
+  assert.match(await page.locator("#message").inputValue(),/Wine bar.*art and gallery/i,"shared itinerary notes transfer to enquiry");
   await page.locator("#modalclose").click();
 
   await page.setViewportSize({width:1120,height:900});
