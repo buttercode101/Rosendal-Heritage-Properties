@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { chromium } from "playwright";
 
-const base = process.env.PREVIEW_URL || "https://rosendal-heritage-platform.buttercoder-dev.workers.dev";
+const base = process.env.PREVIEW_URL || "https://rosendal-heritage-properties.buttercoder-dev.workers.dev";
 const browser = await chromium.launch({headless:true});
 const errors = [];
 try {
