@@ -17,6 +17,8 @@ jobs:
       - run: npm install
       - run: node --check src/index.js
       - run: node --check src/site.js
+      - run: node --check src/platform-store.js
+      - run: node --check src/platform-ui.js
       - run: node tests/check-inline.mjs
       - run: node -e "JSON.parse(require('fs').readFileSync('wrangler.jsonc','utf8'))"
       - run: node tests/smoke.mjs
