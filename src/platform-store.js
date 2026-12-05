@@ -250,7 +250,8 @@ export class HeritagePlatformStore extends DurableObject {
 
     if (path.startsWith("/guest-journeys/") && path.endsWith("/requests") && method === "POST") {
       const accessToken = clean(path.split("/")[2], 80), body = await readJson(request); if (body.error) return json(body, 400);
-      const journey = this.sql.exec("SELECT id FROM guest_journeys WHERE access_token=?", accessToken).toArray()[0]; if (!journey) return json({ error: "Guest journey not found." }, 404);
+      const journey = this.sql.exec("SELECT id,status FROM guest_journeys WHERE access_token=?", accessToken).toArray()[0]; if (!journey) return json({ error: "Guest journey not found." }, 404);
+      if (["completed","cancelled"].includes(journey.status)) return json({ error: "This guest journey is closed; contact the host team directly." }, 410);
       const type = ["arrival","housekeeping","maintenance","question","other"].includes(body.type) ? body.type : "other", message = clean(body.message, 1200);
       if (message.length < 3) return json({ error: "Please add a little more detail." }, 422);
       const id = token(16), now = isoNow();
@@ -261,6 +262,7 @@ export class HeritagePlatformStore extends DurableObject {
     if (path.startsWith("/guest-journeys/") && method === "GET") {
       const accessToken = clean(path.slice("/guest-journeys/".length), 80), row = this.sql.exec("SELECT j.*,p.name AS property_name FROM guest_journeys j LEFT JOIN properties p ON p.id=j.property_id WHERE j.access_token=?", accessToken).toArray()[0];
       if (!row) return json({ error: "Guest journey not found." }, 404);
+      if (["completed","cancelled"].includes(row.status)) return json({ error: "This guest journey has been closed and its access link is no longer active." }, 410);
       return json({ journey: row, requests: this.sql.exec("SELECT id,request_type,message,status,priority,created_at FROM guest_requests WHERE journey_id=? ORDER BY created_at DESC", row.id).toArray() });
     }
     if (path.startsWith("/guest-requests/") && method === "PATCH") {
