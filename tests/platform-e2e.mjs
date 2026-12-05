@@ -254,8 +254,6 @@ try {
     assert.match(await page.locator("#grid .card a").getAttribute("href"), /experience=local-qa-tasting/);
 
     await page.goto(base + "/operations", { waitUntil: "domcontentloaded" });
-    await page.locator("#accesscode").fill(adminToken);
-    await page.locator("#loginbutton").click();
     await page.locator("#app:not(.hidden)").waitFor({ timeout: 10000 });
     await page.locator('[data-tab="experiences"]').click();
     assert.ok(await page.locator("#experiencecards .record").filter({ hasText: "Local QA tasting" }).count());
