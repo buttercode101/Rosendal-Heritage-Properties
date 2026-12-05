@@ -30,7 +30,7 @@ The original independent visual system is documented in [`docs/brand-system.md`]
 - `/plan?...` — shareable itinerary restored from its URL
 - `/enquire?house=...` — direct, prefilled enquiry handoff
 - `/robots.txt`, `/sitemap.xml`, `/manifest.webmanifest`, `/sw.js` — discovery and PWA support
-- `/studio` — private host enquiry desk with searchable/filterable enquiries, status management and sign-out
+- `/studio` — private host enquiry desk with searchable/filterable enquiries, status management, filtered CSV export and sign-out
 - `/api/health`, `/api/properties`
 - `POST /api/enquiries`
 - `POST /api/admin/session`
