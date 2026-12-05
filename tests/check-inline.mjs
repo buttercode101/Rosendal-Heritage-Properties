@@ -17,7 +17,7 @@ for (const [file, name] of templates) {
   const end = source.indexOf("`;", bodyStart);
   assert.ok(end > bodyStart, "template " + name + " closes");
   const html = source.slice(bodyStart, end);
-  const scripts = [...html.matchAll(/<script>([\s\\S]*?)<\/script>/g)].map(match => match[1]);
+  const scripts = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map(match => match[1]);
   assert.ok(scripts.length > 0, name + " contains an inline script");
   scripts.forEach((script, index) => new Function(script));
   console.log("PASS: " + name + " inline script syntax (" + scripts.length + " script(s))");
