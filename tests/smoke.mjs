@@ -17,6 +17,8 @@ assert.equal(properties.response.status, 200);
 const list = JSON.parse(properties.text).properties;
 assert.equal(list.length, 6, "six published stays");
 assert.deepEqual(list.map(x => x.slug), ["post-office","the-bank","field-cabin","heita-house","nagmaal-house","black-swan"]);
+assert.ok(list.every(x => x.capacity === null), "unverified property capacities are not exposed as facts");
+assert.ok(list.every(x => x.capacityLabel === "Confirm with host"), "capacity is explicitly left for host confirmation");
 
 const home = await get("/");
 assert.equal(home.response.status, 200);
@@ -29,6 +31,8 @@ assert.ok(home.text.includes("Build my Rosendal plan"), "interactive weekend pla
 assert.ok(home.text.includes("Create shareable trip link"), "shareable plan link action is deployed");
 assert.ok(home.text.includes("Print / save PDF"), "printable itinerary action is deployed");
 assert.ok(home.text.includes("Plan a stay"), "planner is reachable from primary navigation");
+assert.ok(home.text.includes("Capacity on request"), "public property cards do not invent occupancy limits");
+assert.ok(!home.text.includes("Pet friendly"), "public property cards do not assert unapproved pet policies");
 assert.ok(home.text.includes("#e14f36"), "new vermilion identity is deployed");
 
 for (const [slug,title] of [
