@@ -1,6 +1,6 @@
 # Rosendal Heritage Properties Platform
 
-An independent hospitality, guest-experience and destination-commerce platform for Rosendal Heritage Properties. This repository and its Cloudflare resources are separate from Rosendal Town. It also does not bind the earlier `rosendal-heritage-enquiries` KV namespace or `rosendal-heritage-media` bucket.
+An independent hospitality, guest-experience and destination-commerce platform for Rosendal Heritage Properties. This repository and its Cloudflare resources are separate from Rosendal Town. It does not bind the earlier `rosendal-heritage-enquiries` KV namespace or `rosendal-heritage-media` bucket.
 
 ## Product, not just a brochure site
 
@@ -43,7 +43,7 @@ The host workspace is called **Field Office**. It is an authenticated applicatio
 
 - **Workers:** application/API runtime.
 - **SQLite-backed Durable Object:** isolated relational platform store for properties, experiences, itineraries, enquiries, guest journeys, guest requests, operations tasks and audit events. It provides strongly consistent transactional storage for the single-property operator workflow.
-- **KV:** rate limiting and short-lived login-failure counters only; not the business-record ledger.
+- **SQLite Durable Object:** transactional request throttling and login protection as well as the business-record ledger; there is no KV runtime binding.
 - **R2:** property media cache and authenticated uploads.
 - **PWA:** installable public discovery surface; private host and guest routes are not indexed.
 
@@ -61,7 +61,7 @@ The account currently has ten D1 databases already allocated to other projects. 
 
 - Worker: `rosendal-heritage-properties`
 - Preview: https://rosendal-heritage-properties.buttercoder-dev.workers.dev
-- Worker-owned KV namespace: `rosendal-heritage-properties-enquiries` (rate limiting only)
+- The earlier product-specific KV namespace is no longer bound; request throttling now uses the platform SQLite database.
 - Worker-owned R2 bucket: `rosendal-heritage-properties-media`
 - Worker-owned source archive bucket: `rosendal-heritage-properties-source` (not bound to request handling)
 - Worker-owned Durable Object class: `HeritagePlatformStore` (SQLite)
