@@ -26,7 +26,7 @@ for (const name of ["The Post Office","The Bank","Field Cabin","Heita House","Na
 }
 assert.ok(home.text.includes("Come for"), "new homepage hero is deployed");
 assert.ok(home.text.includes("Build my Rosendal plan"), "interactive weekend planner is deployed");
-assert.ok(home.text.includes("Copy shareable plan link"), "shareable plan link action is deployed");
+assert.ok(home.text.includes("Create shareable trip link"), "shareable plan link action is deployed");
 assert.ok(home.text.includes("Print / save PDF"), "printable itinerary action is deployed");
 assert.ok(home.text.includes("Plan a stay"), "planner is reachable from primary navigation");
 assert.ok(home.text.includes("#e14f36"), "new vermilion identity is deployed");
@@ -74,7 +74,7 @@ assert.ok(directEnquiry.text.includes("updateDepartureMinimum"), "direct enquiry
 const sharedPlan = await get("/plan?house=The%20Bank&arrival=2027-01-10&departure=2027-01-12&guests=2&idea=Wine%20bar");
 assert.equal(sharedPlan.response.status, 200, "shareable itinerary route");
 assert.match(sharedPlan.response.headers.get("x-robots-tag") || "", /noindex/, "personal itinerary URLs are not indexed");
-assert.ok(sharedPlan.text.includes("Copy shareable plan link"), "shareable itinerary controls are present");
+assert.ok(sharedPlan.text.includes("Create shareable trip link"), "shareable itinerary controls are present");
 assert.ok(sharedPlan.text.includes("Print / save PDF"), "printable itinerary control is present");
 
 const protectedInbox = await get("/api/admin/enquiries");
