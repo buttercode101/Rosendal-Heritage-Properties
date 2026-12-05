@@ -14,11 +14,11 @@ try {
   await page.screenshot({path:"artifacts/rosendal-desktop.png",fullPage:true});
 
   await page.locator('[data-filter="small"]').click();
-  assert.equal(await page.locator(".staycard:visible").count(),2,"small-house filter");
+  assert.equal(await page.locator(".staycard:visible").count(),2,"quiet-retreat filter");
   await page.locator('[data-filter="family"]').click();
-  assert.equal(await page.locator(".staycard:visible").count(),3,"family-house filter");
+  assert.equal(await page.locator(".staycard:visible").count(),3,"village-home filter");
   await page.locator('[data-filter="group"]').click();
-  assert.equal(await page.locator(".staycard:visible").count(),1,"group-house filter");
+  assert.equal(await page.locator(".staycard:visible").count(),1,"heritage-landmark filter");
   await page.locator('[data-filter="all"]').click();
   assert.equal(await page.locator(".staycard:visible").count(),6,"all-house filter");
 
