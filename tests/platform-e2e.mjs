@@ -251,7 +251,8 @@ try {
     await page.locator('#journeyform [name="checkInInstructions"]').fill("UI test arrival instructions.");
     await page.locator('#journeyform button[type="submit"]').click();
     await page.locator("#journeylink a").waitFor({ timeout: 10000 });
-    assert.match(await page.locator("#journeylink a").getAttribute("href"), /^\/journey\/[a-f0-9]{48}$/);
+    const uiJourneyUrl = await page.locator("#journeylink a").getAttribute("href");
+    assert.match(uiJourneyUrl, /^\/journey\/[a-f0-9]{48}$/);
     await page.waitForFunction(() => document.querySelectorAll("#journeycards .record").length === 2, null, { timeout: 10000 });
     assert.equal(await page.locator("#journeycards .record").count(), 2, "new guest journey appears in the register");
     const uiJourney = page.locator("#journeycards .record").filter({ hasText: "UI QA Guest" });
@@ -259,6 +260,14 @@ try {
     await uiJourney.locator("button").click();
     await page.waitForFunction(() => { const card = [...document.querySelectorAll("#journeycards .record")].find(el => el.textContent.includes("UI QA Guest")); return card?.querySelector("select")?.value === "in_stay"; }, null, { timeout: 10000 });
     assert.equal(await page.locator("#journeycards .record").filter({ hasText: "UI QA Guest" }).locator("select").inputValue(), "in_stay", "host can advance a guest journey");
+    const uiJourneyCard = page.locator("#journeycards .record").filter({ hasText: "UI QA Guest" });
+    await uiJourneyCard.locator("select").selectOption("completed");
+    await uiJourneyCard.locator("button").click();
+    await page.waitForFunction(() => { const card = [...document.querySelectorAll("#journeycards .record")].find(el => el.textContent.includes("UI QA Guest")); return card?.querySelector("select")?.value === "completed"; }, null, { timeout: 10000 });
+    const uiJourneyToken = uiJourneyUrl.split("/").pop();
+    assert.equal(await request("/api/platform/guest-journeys/" + uiJourneyToken).then(r => r.status), 410, "closed guest journey revokes portal access");
+    assert.equal((await request("/api/platform/guest-journeys/" + uiJourneyToken + "/requests", { method: "POST", body: { type: "question", message: "A closed journey must not accept requests." } })).status, 410, "closed guest journey cannot receive new requests");
+    assert.equal(await page.locator("#journeycards .record").filter({ hasText: "UI QA Guest" }).locator("a").count(), 0, "closed journey link is hidden from the host register");
 
     await page.locator('[data-tab="properties"]').click();
     assert.equal(await page.locator("#propertycards .record").count(), 6);
