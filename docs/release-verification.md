@@ -5,50 +5,67 @@ Last checked: 2026-12-05
 ## Product boundary
 
 - PASS — dedicated repository: `buttercode101/Rosendal-Heritage-Properties`.
-- PASS — dedicated Worker: `rosendal-heritage-properties`.
-- PASS — dedicated enquiry KV namespace and media R2 bucket are bound to that Worker.
-- PASS — the deployed Worker does not depend on the separate `rosendal-heritage-platform` Worker.
-- PASS — source and product documentation contain no Rosendal Town code or imports.
+- PASS — dedicated Cloudflare Worker: `rosendal-heritage-properties`.
+- PASS — dedicated KV namespace and R2 bucket are bound to this Worker.
+- PASS — dedicated SQLite Durable Object namespace `HeritagePlatformStore` is provisioned for this Worker.
+- PASS — no code imports, shared components, data stores or deployment dependencies from Rosendal Town.
+- PASS — the old enquiry-only `/studio` page has been removed; `/studio` redirects to the new `/operations` application.
 
-## Source and handler checks
+## Product implementation
 
-- PASS — Worker source parses.
-- PASS — public and private inline scripts parse.
+- PASS — transactional data model exists for properties, experiences, itineraries, enquiries, guest journeys, guest requests, operations tasks and audit events.
+- PASS — public guest trip creation/retrieval API is implemented; the shareable trip page links back to an enquiry.
+- PASS — host Field Office modules are implemented for overview, enquiries/quotes, operations tasks, guest requests, guest journeys, property governance, partner experiences and audit history.
+- PASS — guest journey portal is implemented with private access tokens and guest service-request submission.
+- PASS — experience records start unpublished with permission pending; publication requires an explicit approved permission state.
+- PASS — property records bootstrap with names and source URLs only. Capacity and nightly rates are blank until host verification.
+- PASS — booking statuses distinguish host confirmation from a booking confirmed in the actual booking system.
+- PASS — KV is retained for rate limiting/login-failure counters, not business-record storage.
+- BLOCKED — no live PMS/channel-manager connection, inventory synchronisation, payment/deposit flow or automatic booking confirmation.
+- BLOCKED — no outbound email/WhatsApp delivery is wired.
+- BLOCKED — partner ownership, permissions and commercial terms are not yet verified.
+
+## Source checks
+
+- PASS — Worker entry module syntax.
+- PASS — public UI, Field Office UI, saved-trip UI and guest-journey UI module syntax.
+- PASS — embedded browser scripts parse.
+- PASS — smoke and Playwright test source files parse.
 - PASS — Wrangler configuration parses.
-- PASS — smoke-test and browser-test source files parse.
-- PASS — executed the actual Worker handler with isolated mock KV/R2 bindings:
-  - health response and storage binding presence;
-  - six property records;
-  - homepage, shareable itinerary route, printable plan controls and property detail response;
-  - noindex headers and crawl exclusions for personalised plan and enquiry URLs;
-  - private desk markup and search controls;
-  - unauthenticated inbox rejection;
-  - invalid enquiry and invalid pet preference rejection;
-  - valid enquiry persistence;
-  - admin authentication, inbox retrieval and status update;
-  - invalid status rejection;
-  - failed-login throttling.
+- PASS — GitHub Actions run 104 completed all static checks successfully before reaching its deployed smoke test.
 
-The isolated handler test validates application logic, not the live Cloudflare network, actual R2 image fetches or real browser rendering.
+## Cloudflare deployment
 
-## Cloudflare release
-
-- PASS — Worker version 11 uploaded successfully.
-- PASS — version 11 is receiving 100% of Worker traffic.
-- PASS — `ADMIN_TOKEN` secret binding retained.
-- PASS — dedicated `ENQUIRIES` KV binding retained.
+- PASS — Worker version 12 uploaded.
+- PASS — version 12 receives 100% of Worker traffic.
+- PASS — `ADMIN_TOKEN` secret binding retained without placing its value in source.
+- PASS — dedicated `ENQUIRIES` KV binding retained for abuse controls.
 - PASS — dedicated `MEDIA` R2 binding retained.
-- Preview URL: https://rosendal-heritage-properties.buttercoder-dev.workers.dev
+- PASS — Durable Object namespace `rosendal-heritage-properties_HeritagePlatformStore` created with SQLite storage.
+- PASS — Durable Object SQL query confirmed all ten expected application tables are present.
+- PASS — namespace is unique to this Worker; no other product's D1 database or storage namespace was reused.
+- Preview: https://rosendal-heritage-properties.buttercoder-dev.workers.dev
+
+## Verification limitations
+
+- The most recent GitHub smoke run at 18:00:05 failed because it reached the preview before version 12 was deployed at 18:00:23; the health response therefore did not yet contain the new platform database field. This is a deployment-order failure, not a passing live smoke test.
+- PASS — the database namespace and schema were verified through Cloudflare's Durable Object SQL query API after deployment.
+- NOT YET VERIFIED — actual HTTP health response and end-to-end requests against the deployed Worker.
+- NOT YET VERIFIED — authenticated Field Office workflows through a real browser.
+- NOT YET VERIFIED — Playwright responsive screenshots and live browser rendering. The browser-rendering service previously returned a rate limit, and the public preview URL was not accessible through the web viewer.
+- Source checks and database schema verification are not substitutes for live browser and end-to-end tests.
 
 ## Production launch gates
 
-- BLOCKED — custom domain is not connected. The target domain's zone is not present in the connected Cloudflare account; do not change the existing domain's DNS or nameservers without the owner's approval.
-- BLOCKED — live browser QA and screenshots have not been completed. The browser-rendering service was rate-limited during this verification window. The committed Playwright suite covers 1120px, 768px, 390px, 375px and 320px, plus planner, enquiry handoff, navigation and private desk gating, but it has not yet been executed in a live browser.
-- BLOCKED — automatic host email/WhatsApp notifications are not configured. The current enquiry is saved to the private inbox; it is not automatically sent to a host.
-- BLOCKED — live availability and booking confirmation are not implemented. Confirm the existing PMS/channel manager and integrate it before presenting real availability or confirmed reservations.
-- BLOCKED — client approval is still required for final brand direction, copy, property capacities, pet policies, photographs and image reuse rights.
-- BLOCKED — client approval is still required for the POPIA notice, retention period and team access policy.
+- BLOCKED — custom domain is not connected. The target domain's zone is not present in the connected Cloudflare account; do not change DNS or nameservers without the owner's approval.
+- BLOCKED — host/team identity and role-based access controls need implementation before multiple staff members use the platform.
+- BLOCKED — client approval is required for property content, capacities, rates, house rules, photography and image reuse rights.
+- BLOCKED — identify the existing PMS/channel manager and integrate it before displaying live availability or confirming bookings.
+- BLOCKED — obtain explicit partner permissions and commercial terms before publishing destination experiences.
+- BLOCKED — configure transactional email/WhatsApp delivery and test delivery/opt-out behaviour.
+- BLOCKED — approve POPIA notice, data retention/deletion and operator access policies.
+- BLOCKED — complete live browser QA across desktop and 320/375/390/768/1120px breakpoints.
 
 ## Booking truth
 
-The guest-facing flow is an enquiry request, not a booking. It does not reserve dates, check live inventory, take payment or promise host response times. Keep those boundaries visible until the relevant integrations and client approvals are complete.
+A guest enquiry is not a reservation. The platform does not currently check live inventory, hold dates, take payment or guarantee a host response time. Do not label a stay as booked until it is confirmed in the actual booking system.
