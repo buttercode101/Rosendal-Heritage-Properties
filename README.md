@@ -6,6 +6,10 @@ A standalone hospitality and heritage experience for Rosendal, Eastern Free Stat
 
 This is an independent product with its own source repository, Cloudflare Worker, KV namespace, R2 bucket, secrets and release lifecycle. It has no shared code, assets, styles, business logic, credentials, databases or deployment dependencies with Rosendal Town.
 
+## Design
+
+The original independent visual system is documented in [`docs/brand-system.md`](docs/brand-system.md). It uses a charcoal, vermilion and paper palette, architectural editorial composition, and distinct sans/serif/mono typography. It is not based on Rosendal Town.
+
 ## Stack
 
 - Cloudflare Worker (ES modules)
@@ -57,6 +61,9 @@ Install Wrangler locally and use the project's configuration:
 npm install --save-dev wrangler
 npx wrangler dev
 npx wrangler deploy
+npm run check
+npm test
+npm run test:browser
 ```
 
 Do not commit production secrets. Do not point this project at another product's resources.
