@@ -11,7 +11,7 @@ export class HeritagePlatformStore extends DurableObject {
   constructor(ctx, env) {
     super(ctx, env);
     this.sql = ctx.storage.sql;
-    this.sql.exec(\`
+    this.sql.exec(`
       CREATE TABLE IF NOT EXISTS platform_meta (key TEXT PRIMARY KEY, value TEXT NOT NULL);
       CREATE TABLE IF NOT EXISTS properties (
         id TEXT PRIMARY KEY, slug TEXT NOT NULL UNIQUE, name TEXT NOT NULL, source_url TEXT,
@@ -72,7 +72,7 @@ export class HeritagePlatformStore extends DurableObject {
       CREATE INDEX IF NOT EXISTS idx_guest_requests_status ON guest_requests(status, created_at DESC);
       CREATE INDEX IF NOT EXISTS idx_itinerary_items_itinerary ON itinerary_items(itinerary_id, day_number, sort_order);
       CREATE INDEX IF NOT EXISTS idx_journeys_property ON guest_journeys(property_id, arrival);
-    \`);
+    `);
     this.sql.exec("INSERT OR IGNORE INTO platform_meta(key,value) VALUES('schema_version','1')");
   }
 
