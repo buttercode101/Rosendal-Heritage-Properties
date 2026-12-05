@@ -9,7 +9,7 @@ The public property collection is an acquisition and discovery surface. The prod
 - **Commercial pipeline:** enquiries, quotes, host-controlled stages and saved-trip attribution.
 - **Property operations:** housekeeping, maintenance, arrival, departure and general tasks with assignment, priority and due dates.
 - **Guest journeys:** private, token-protected guest portals with approved arrival instructions, house information and guest-service requests.
-- **Destination commerce:** a public guest-facing experience catalogue backed by partner records, permission status, draft/published controls and booking-mode metadata. A partner listing stays private until permission is explicitly approved; guest enquiries can be attributed to the approved experience.
+- **Destination commerce:** a public guest-facing experience catalogue backed by partner records, permission status, draft/published controls and booking-mode metadata. A partner listing stays private until the host records approval evidence and explicitly approves publication; guest enquiries can be attributed to the approved experience.
 - **Trip planning:** a guest can save a persistent itinerary, share a private trip URL and continue into an enquiry linked to that itinerary.
 - **Governance:** audit events for material guest and host actions.
 
