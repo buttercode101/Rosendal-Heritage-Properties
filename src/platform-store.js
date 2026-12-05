@@ -39,7 +39,7 @@ export class HeritagePlatformStore extends DurableObject {
       );
       CREATE TABLE IF NOT EXISTS enquiries (
         id TEXT PRIMARY KEY, reference TEXT NOT NULL UNIQUE, itinerary_id TEXT REFERENCES itineraries(id),
-        property_id TEXT REFERENCES properties(id), guest_name TEXT NOT NULL, guest_email TEXT NOT NULL,
+        property_id TEXT REFERENCES properties(id), experience_id TEXT, guest_name TEXT NOT NULL, guest_email TEXT NOT NULL,
         guest_phone TEXT NOT NULL, arrival TEXT NOT NULL, departure TEXT NOT NULL, guests INTEGER NOT NULL,
         pets TEXT NOT NULL DEFAULT 'No', message TEXT NOT NULL DEFAULT '', status TEXT NOT NULL DEFAULT 'new',
         source TEXT NOT NULL DEFAULT 'guest_platform', assigned_to TEXT, quote_amount_minor INTEGER,
@@ -73,6 +73,7 @@ export class HeritagePlatformStore extends DurableObject {
       CREATE INDEX IF NOT EXISTS idx_itinerary_items_itinerary ON itinerary_items(itinerary_id, day_number, sort_order);
       CREATE INDEX IF NOT EXISTS idx_journeys_property ON guest_journeys(property_id, arrival);
     `);
+    try { this.sql.exec("ALTER TABLE enquiries ADD COLUMN experience_id TEXT"); } catch {}
     this.sql.exec("INSERT OR IGNORE INTO platform_meta(key,value) VALUES('schema_version','1')");
   }
 
@@ -121,12 +122,15 @@ export class HeritagePlatformStore extends DurableObject {
       return json({ ok: true, properties: this.properties(), experiences: this.sql.exec("SELECT * FROM experiences ORDER BY name").toArray() });
     }
 
+    if (path === "/public/experiences" && method === "GET") {
+      return json({ experiences: this.sql.exec("SELECT slug,name,category,description,location,booking_mode,price_minor,currency,duration_minutes FROM experiences WHERE publication_status='published' AND permission_status='approved' ORDER BY name").toArray() });
+    }
     if (path === "/overview" && method === "GET") return json(this.overview());
     if (path === "/properties" && method === "GET") return json({ properties: this.properties() });
     if (path === "/experiences" && method === "GET") return json({ experiences: this.sql.exec("SELECT * FROM experiences ORDER BY name").toArray() });
     if (path === "/operations" && method === "GET") {
       const q = clean(url.searchParams.get("q"), 120).toLowerCase(), status = clean(url.searchParams.get("status"), 40);
-      const enquiries = this.sql.exec("SELECT e.*,p.name AS property_name FROM enquiries e LEFT JOIN properties p ON p.id=e.property_id ORDER BY e.created_at DESC LIMIT 200").toArray()
+      const enquiries = this.sql.exec("SELECT e.*,p.name AS property_name,x.name AS experience_name FROM enquiries e LEFT JOIN properties p ON p.id=e.property_id LEFT JOIN experiences x ON x.id=e.experience_id ORDER BY e.created_at DESC LIMIT 200").toArray()
         .filter(row => (!status || row.status === status) && (!q || [row.reference,row.guest_name,row.guest_email,row.property_name].some(v => String(v || "").toLowerCase().includes(q))));
       const tasks = this.sql.exec("SELECT t.*,p.name AS property_name FROM operations_tasks t LEFT JOIN properties p ON p.id=t.property_id ORDER BY CASE t.status WHEN 'open' THEN 0 WHEN 'in_progress' THEN 1 ELSE 2 END, t.due_at LIMIT 200").toArray();
       const guestRequests = this.sql.exec("SELECT r.*,j.guest_name,j.access_token,p.name AS property_name FROM guest_requests r JOIN guest_journeys j ON j.id=r.journey_id LEFT JOIN properties p ON p.id=j.property_id ORDER BY r.created_at DESC LIMIT 200").toArray();
@@ -157,14 +161,17 @@ export class HeritagePlatformStore extends DurableObject {
       const name = clean(body.name, 100), email = clean(body.email, 180).toLowerCase(), phone = clean(body.phone, 40);
       const property = clean(body.property, 100), arrival = clean(body.arrival, 10), departure = clean(body.departure, 10);
       const guests = Number(body.guests), pets = clean(body.pets || "No", 20), message = clean(body.message, 1800);
+      const experienceRef = clean(body.experienceRef, 100);
       const propertyRow = property ? this.sql.exec("SELECT id FROM properties WHERE id=? OR name=? OR slug=? LIMIT 1", property, property, property).toArray()[0] : null;
+      const experienceRow = experienceRef ? this.sql.exec("SELECT id FROM experiences WHERE slug=? AND publication_status='published' AND permission_status='approved' LIMIT 1", experienceRef).toArray()[0] : null;
+      if (experienceRef && !experienceRow) return json({ error: "That experience is not currently available to enquire about." }, 422);
       if (name.length < 2 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || phone.replace(/\D/g, "").length < 7 || !validDate(arrival) || !validDate(departure) || departure <= arrival || !Number.isInteger(guests) || guests < 1 || guests > 20 || !["No","Yes","Ask me"].includes(pets)) return json({ error: "Please check your contact details, dates and party size." }, 422);
       if (arrival < new Date().toISOString().slice(0, 10)) return json({ error: "Arrival must be today or a future date." }, 422);
       const id = token(16), reference = token(5).toUpperCase(), now = isoNow(), itineraryToken = clean(body.itineraryId, 80);
       const itinerary = itineraryToken ? this.sql.exec("SELECT id FROM itineraries WHERE id=? OR share_token=? LIMIT 1", itineraryToken, itineraryToken).toArray()[0] : null;
-      this.sql.exec("INSERT INTO enquiries(id,reference,itinerary_id,property_id,guest_name,guest_email,guest_phone,arrival,departure,guests,pets,message,status,source,created_at,updated_at) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
-        id, reference, itinerary?.id || null, propertyRow?.id || null, name, email, phone, arrival, departure, guests, pets, message, "new", clean(body.source || "guest_platform", 80), now, now);
-      this.audit("guest", "create_enquiry", "enquiry", reference, { property: property || null });
+      this.sql.exec("INSERT INTO enquiries(id,reference,itinerary_id,property_id,experience_id,guest_name,guest_email,guest_phone,arrival,departure,guests,pets,message,status,source,created_at,updated_at) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
+        id, reference, itinerary?.id || null, propertyRow?.id || null, experienceRow?.id || null, name, email, phone, arrival, departure, guests, pets, message, "new", clean(body.source || "guest_platform", 80), now, now);
+      this.audit("guest", "create_enquiry", "enquiry", reference, { property: property || null, experience: experienceRef || null });
       return json({ ok: true, reference, message: "Request received. This is not a confirmed booking." }, 201);
     }
     if (path.startsWith("/enquiries/") && method === "PATCH") {
