@@ -248,11 +248,12 @@ try {
     await page.locator('#journeyform button[type="submit"]').click();
     await page.locator("#journeylink a").waitFor({ timeout: 10000 });
     assert.match(await page.locator("#journeylink a").getAttribute("href"), /^\/journey\/[a-f0-9]{48}$/);
+    await page.waitForFunction(() => document.querySelectorAll("#journeycards .record").length === 2, { timeout: 10000 });
     assert.equal(await page.locator("#journeycards .record").count(), 2, "new guest journey appears in the register");
     const uiJourney = page.locator("#journeycards .record").filter({ hasText: "UI QA Guest" });
     await uiJourney.locator("select").selectOption("in_stay");
     await uiJourney.locator("button").click();
-    await page.locator("#journeycards .record").filter({ hasText: "UI QA Guest" }).locator("select").waitFor();
+    await page.waitForFunction(() => { const card = [...document.querySelectorAll("#journeycards .record")].find(el => el.textContent.includes("UI QA Guest")); return card?.querySelector("select")?.value === "in_stay"; }, { timeout: 10000 });
     assert.equal(await page.locator("#journeycards .record").filter({ hasText: "UI QA Guest" }).locator("select").inputValue(), "in_stay", "host can advance a guest journey");
 
     await page.locator('[data-tab="properties"]').click();
