@@ -36,7 +36,7 @@ Last checked: 2026-12-05
 - PASS — embedded browser scripts parse.
 - PASS — smoke and Playwright test source files parse.
 - PASS — Wrangler configuration parses.
-- PASS — GitHub Actions run 104 completed all static checks successfully before reaching its deployed smoke test.
+- PASS — GitHub Actions run 170 completed static checks, local SQLite/Playwright E2E, deployed smoke tests and live browser tests.
 
 ## Cloudflare deployment
 
@@ -58,8 +58,10 @@ Last checked: 2026-12-05
 - PASS — Durable Object SQL query confirms the six bootstrapped property records remain in review-required state with capacity and nightly rate blank; no test guest records were written to production.
 - FIXED IN VERSION 16 — shareable-plan deep links now accept canonical checkbox values and visible labels.
 - FIXED IN VERSION 18 — final deployed review found one remaining single-element selector in the deep-link restoration path; it now uses the collection selector.
-- PASS — local E2E includes authenticated Field Office browser workflows and now covers public experience publication, experience-attributed enquiries and guest-facing catalogue rendering. Latest run is pending.
-- NOT YET VERIFIED — final Playwright browser run and screenshots against version 21.
+- PASS — local E2E includes authenticated Field Office browser workflows, public experience publication, experience-attributed enquiries, guest-facing catalogue rendering, journey status management and exact-once audit rendering.
+- PASS — deployed smoke suite completed against the live Cloudflare Worker.
+- PASS — Playwright browser suite completed against the live preview, including 320/375/390/768/1120px breakpoints and direct enquiry deep links.
+- PASS — authenticated Field Office screenshots reviewed at desktop and mobile sizes.
 - Source checks and schema inspection are not substitutes for final browser QA.
 
 ## Production launch gates
@@ -71,7 +73,7 @@ Last checked: 2026-12-05
 - BLOCKED — obtain explicit partner permissions and commercial terms before publishing destination experiences.
 - BLOCKED — configure transactional email/WhatsApp delivery and test delivery/opt-out behaviour.
 - BLOCKED — approve POPIA notice, data retention/deletion and operator access policies.
-- BLOCKED — complete live browser QA across desktop and 320/375/390/768/1120px breakpoints.
+- PASS — live browser QA across desktop and 320/375/390/768/1120px breakpoints; production business-data and integration gates remain separate.
 
 ## Booking truth
 
