@@ -108,7 +108,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')closeModal()});
 $('#menu').addEventListener('click',()=>{const n=$('#navlinks'),open=n.classList.toggle('show');$('#menu').setAttribute('aria-expanded',String(open));$('#menu').textContent=open?'×':'☰'});
 $$('#navlinks a').forEach(a=>a.addEventListener('click',()=>{$('#navlinks').classList.remove('show');$('#menu').setAttribute('aria-expanded','false');$('#menu').textContent='☰'}));
 $('#year').textContent=new Date().getFullYear();
-$('[data-filter]').forEach(b=>b.addEventListener('click',()=>{$('[data-filter]').forEach(x=>x.setAttribute('aria-pressed','false'));b.setAttribute('aria-pressed','true');const f=b.dataset.filter;$('.staycard').forEach(c=>{const s=c.dataset.size;c.classList.toggle('hidden',f!=='all'&&!(f==='small'&&s==='small')&&!(f==='family'&&s==='family')&&!(f==='group'&&s==='group'))})}));let currentPlan=null;
+$$('[data-filter]').forEach(b=>b.addEventListener('click',()=>{$$('[data-filter]').forEach(x=>x.setAttribute('aria-pressed','false'));b.setAttribute('aria-pressed','true');const f=b.dataset.filter;$$('.staycard').forEach(c=>{const s=c.dataset.size;c.classList.toggle('hidden',f!=='all'&&!(f==='small'&&s==='small')&&!(f==='family'&&s==='family')&&!(f==='group'&&s==='group'))})}));let currentPlan=null;
 const planner=$('#plannerform');
 const pa=$('#planarrival'),pd=$('#plandeparture');
 function dateISO(d){return new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,10)}
