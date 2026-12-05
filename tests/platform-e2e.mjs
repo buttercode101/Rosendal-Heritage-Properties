@@ -208,6 +208,7 @@ try {
     await page.locator("#accesscode").fill(adminToken);
     await page.locator("#loginbutton").click();
     await page.locator("#app:not(.hidden)").waitFor({ timeout: 10000 });
+    await page.waitForFunction(() => document.querySelectorAll("#metrics .metric").length === 7, { timeout: 10000 });
     assert.equal(await page.locator("#metrics .metric").count(), 7, "overview renders platform metrics");
 
     await page.locator('[data-tab="enquiries"]').click();
