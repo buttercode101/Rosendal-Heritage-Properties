@@ -2,6 +2,10 @@
 
 A standalone hospitality and heritage experience for Rosendal, Eastern Free State.
 
+## Release verification
+
+See [`docs/release-verification.md`](docs/release-verification.md) for the tested release state and explicit production launch gates.
+
 ## Product boundary
 
 This is an independent product with its own source repository, Cloudflare Worker, KV namespace, R2 bucket, secrets and release lifecycle. It has no shared code, assets, styles, business logic, credentials, databases or deployment dependencies with Rosendal Town.
