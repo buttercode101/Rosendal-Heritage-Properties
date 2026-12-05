@@ -104,6 +104,8 @@ export class HeritagePlatformStore extends DurableObject {
 
     if (path === "/bootstrap" && method === "POST") {
       const body = await readJson(request); if (body.error) return json(body, 400);
+      const already = this.sql.exec("SELECT value FROM platform_meta WHERE key='catalog_bootstrapped'").toArray()[0];
+      if (already) return json({ ok: true, alreadyBootstrapped: true, properties: this.properties() });
       const now = isoNow();
       for (const item of (Array.isArray(body.properties) ? body.properties : [])) {
         const slug = clean(item.slug, 80), name = clean(item.name, 120); if (!slug || !name) continue;
@@ -114,6 +116,7 @@ export class HeritagePlatformStore extends DurableObject {
         this.sql.exec("INSERT OR IGNORE INTO experiences(id,slug,name,category,description,location,partner_name,source_url,permission_status,publication_status,created_at,updated_at) VALUES(?,?,?,?,?,?,?,?,?,?,?,?)",
           slug, slug, name, clean(item.category || "local", 60), clean(item.description, 1000), clean(item.location || "Rosendal, Free State", 160), clean(item.partnerName, 140), clean(item.sourceUrl, 500), "not_requested", "draft", now, now);
       }
+      this.sql.exec("INSERT OR REPLACE INTO platform_meta(key,value) VALUES('catalog_bootstrapped','1')");
       this.audit("system", "bootstrap_catalog", "platform", "catalog", { properties: body.properties?.length || 0, experiences: body.experiences?.length || 0 });
       return json({ ok: true, properties: this.properties(), experiences: this.sql.exec("SELECT * FROM experiences ORDER BY name").toArray() });
     }
@@ -167,7 +170,7 @@ export class HeritagePlatformStore extends DurableObject {
       const allowed = ["new","contacted","quoted","awaiting_guest","host_confirmed","booking_confirmed","closed"];
       if (!allowed.includes(body.status)) return json({ error: "Invalid enquiry status." }, 422);
       const row = this.sql.exec("SELECT * FROM enquiries WHERE reference=?", reference).toArray()[0]; if (!row) return json({ error: "Enquiry not found." }, 404);
-      const quote = body.quoteAmountMinor === undefined ? row.quote_amount_minor : Number(body.quoteAmountMinor);
+      const quote = body.quoteAmountMinor === undefined ? row.quote_amount_minor : (body.quoteAmountMinor === null || body.quoteAmountMinor === "" ? null : Number(body.quoteAmountMinor));
       if (quote !== null && (!Number.isSafeInteger(quote) || quote < 0)) return json({ error: "Invalid quote amount." }, 422);
       this.sql.exec("UPDATE enquiries SET status=?,quote_amount_minor=?,quote_currency=?,quote_expires_at=?,assigned_to=?,updated_at=? WHERE reference=?",
         body.status, quote, clean(body.quoteCurrency || row.quote_currency || "", 3) || null, clean(body.quoteExpiresAt || row.quote_expires_at || "", 30) || null,
@@ -230,6 +233,23 @@ export class HeritagePlatformStore extends DurableObject {
       this.sql.exec("UPDATE guest_requests SET status=?,updated_at=? WHERE id=?", status, isoNow(), id);
       this.audit("host", "update_guest_request", "guest_request", id, { status });
       return json({ ok: true, request: this.sql.exec("SELECT * FROM guest_requests WHERE id=?", id).one() });
+    }
+
+    if (path.startsWith("/properties/") && method === "PATCH") {
+      const id = clean(path.slice("/properties/".length), 100), body = await readJson(request);
+      if (body.error) return json(body, 400);
+      const row = this.sql.exec("SELECT * FROM properties WHERE id=? OR slug=? LIMIT 1", id, id).toArray()[0];
+      if (!row) return json({ error: "Property not found." }, 404);
+      const capacity = body.capacity === undefined ? row.capacity : (body.capacity === null || body.capacity === "" ? null : Number(body.capacity));
+      const rate = body.nightlyRateMinor === undefined ? row.nightly_rate_minor : (body.nightlyRateMinor === null || body.nightlyRateMinor === "" ? null : Number(body.nightlyRateMinor));
+      if (capacity !== null && (!Number.isInteger(capacity) || capacity < 1 || capacity > 30)) return json({ error: "Capacity must be between 1 and 30." }, 422);
+      if (rate !== null && (!Number.isSafeInteger(rate) || rate < 0)) return json({ error: "Invalid nightly rate." }, 422);
+      const publication = ["review_required","draft","published","archived"].includes(body.publicationStatus) ? body.publicationStatus : row.publication_status;
+      if (publication === "published" && (!capacity || rate === null)) return json({ error: "Verify capacity and nightly rate before publishing this property." }, 422);
+      this.sql.exec("UPDATE properties SET capacity=?,nightly_rate_minor=?,currency=?,publication_status=?,operational_notes=?,updated_at=? WHERE id=?",
+        capacity, rate, rate === null ? row.currency : "ZAR", publication, body.operationalNotes === undefined ? row.operational_notes : clean(body.operationalNotes, 1200), isoNow(), row.id);
+      this.audit("host", "update_property_record", "property", row.id, { publication, capacityVerified: capacity !== null, rateVerified: rate !== null });
+      return json({ ok: true, property: this.sql.exec("SELECT * FROM properties WHERE id=?", row.id).one() });
     }
 
     if (path === "/experiences" && method === "POST") {
