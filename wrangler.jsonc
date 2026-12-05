@@ -6,12 +6,6 @@
   "observability": {
     "enabled": true
   },
-  "kv_namespaces": [
-    {
-      "binding": "ENQUIRIES",
-      "id": "fc3a06c2d7a142b88f253146184ec421"
-    }
-  ],
   "r2_buckets": [
     {
       "binding": "MEDIA",
