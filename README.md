@@ -9,7 +9,7 @@ The public property collection is an acquisition and discovery surface. The prod
 - **Commercial pipeline:** enquiries, quotes, host-controlled stages and saved-trip attribution.
 - **Property operations:** housekeeping, maintenance, arrival, departure and general tasks with assignment, priority and due dates.
 - **Guest journeys:** private, token-protected guest portals with approved arrival instructions, house information and guest-service requests.
-- **Destination commerce:** experience and partner records, permission status, draft/published controls and booking-mode metadata. A partner listing stays unpublished until permission is explicitly approved.
+- **Destination commerce:** a public guest-facing experience catalogue backed by partner records, permission status, draft/published controls and booking-mode metadata. A partner listing stays private until permission is explicitly approved; guest enquiries can be attributed to the approved experience.
 - **Trip planning:** a guest can save a persistent itinerary, share a private trip URL and continue into an enquiry linked to that itinerary.
 - **Governance:** audit events for material guest and host actions.
 
@@ -22,13 +22,15 @@ The host workspace is called **Field Office**. It is an authenticated applicatio
 | `/` | Public stay discovery and trip planning |
 | `/stays/{slug}` | Property detail |
 | `/operations` | Private Field Office application |
+| `/experiences` | Public catalogue of partner-approved local experiences |
 | `/trip/{48-character-token}` | Private, shareable saved itinerary |
 | `/journey/{48-character-token}` | Private guest journey portal |
 | `/enquire?house=...` | Prefilled stay enquiry |
 | `/studio` | Legacy path redirected to `/operations` |
 | `/api/health` | Worker and platform-storage health |
 | `/api/properties` | Public property index |
-| `POST /api/enquiries` | Validated guest enquiry, persisted in platform SQLite |
+| `POST /api/enquiries` | Validated guest enquiry, persisted in platform SQLite and attributed to a saved trip or approved experience |
+| `GET /api/platform/public/experiences` | Public approved-only partner catalogue |
 | `/api/platform/overview` | Authenticated operating metrics |
 | `/api/platform/operations` | Authenticated enquiries, tasks, guest requests and registers |
 | `/api/platform/itineraries` | Create and retrieve saved itineraries |
