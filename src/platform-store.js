@@ -130,7 +130,8 @@ export class HeritagePlatformStore extends DurableObject {
         .filter(row => (!status || row.status === status) && (!q || [row.reference,row.guest_name,row.guest_email,row.property_name].some(v => String(v || "").toLowerCase().includes(q))));
       const tasks = this.sql.exec("SELECT t.*,p.name AS property_name FROM operations_tasks t LEFT JOIN properties p ON p.id=t.property_id ORDER BY CASE t.status WHEN 'open' THEN 0 WHEN 'in_progress' THEN 1 ELSE 2 END, t.due_at LIMIT 200").toArray();
       const guestRequests = this.sql.exec("SELECT r.*,j.guest_name,j.access_token,p.name AS property_name FROM guest_requests r JOIN guest_journeys j ON j.id=r.journey_id LEFT JOIN properties p ON p.id=j.property_id ORDER BY r.created_at DESC LIMIT 200").toArray();
-      return json({ enquiries, tasks, guestRequests, properties: this.properties(), experiences: this.sql.exec("SELECT * FROM experiences ORDER BY name").toArray() });
+      const guestJourneys = this.sql.exec("SELECT j.id,j.access_token,j.guest_name,j.arrival,j.departure,j.status,j.created_at,p.name AS property_name FROM guest_journeys j LEFT JOIN properties p ON p.id=j.property_id ORDER BY j.created_at DESC LIMIT 200").toArray();
+      return json({ enquiries, tasks, guestRequests, guestJourneys, properties: this.properties(), experiences: this.sql.exec("SELECT * FROM experiences ORDER BY name").toArray() });
     }
 
     if (path === "/itineraries" && method === "POST") {
@@ -211,6 +212,20 @@ export class HeritagePlatformStore extends DurableObject {
       this.audit("host", "create_guest_journey", "guest_journey", id, { propertyId });
       return json({ ok: true, journey: { id, accessToken, guestName, propertyId, arrival: body.arrival || null, departure: body.departure || null, status: "pre_arrival" }, guestUrl: "/journey/" + accessToken }, 201);
     }
+    if (path.startsWith("/guest-journeys/") && method === "PATCH") {
+      const id = clean(path.slice("/guest-journeys/".length), 80), body = await readJson(request);
+      if (body.error) return json(body, 400);
+      const row = this.sql.exec("SELECT * FROM guest_journeys WHERE id=?", id).toArray()[0];
+      if (!row) return json({ error: "Guest journey not found." }, 404);
+      const status = ["pre_arrival","in_stay","completed","cancelled"].includes(body.status) ? body.status : row.status;
+      const instructions = body.checkInInstructions === undefined ? row.check_in_instructions : clean(body.checkInInstructions, 2000);
+      const manual = body.houseManual === undefined ? row.house_manual_json : JSON.stringify(body.houseManual || {});
+      this.sql.exec("UPDATE guest_journeys SET status=?,check_in_instructions=?,house_manual_json=?,updated_at=? WHERE id=?",
+        status, instructions, manual, isoNow(), id);
+      this.audit("host", "update_guest_journey", "guest_journey", id, { status });
+      return json({ ok: true, journey: this.sql.exec("SELECT * FROM guest_journeys WHERE id=?", id).one() });
+    }
+
     if (path.startsWith("/guest-journeys/") && path.endsWith("/requests") && method === "POST") {
       const accessToken = clean(path.split("/")[2], 80), body = await readJson(request); if (body.error) return json(body, 400);
       const journey = this.sql.exec("SELECT id FROM guest_journeys WHERE access_token=?", accessToken).toArray()[0]; if (!journey) return json({ error: "Guest journey not found." }, 404);
