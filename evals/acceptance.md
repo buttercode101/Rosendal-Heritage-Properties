@@ -7,7 +7,7 @@
 - [ ] Navigation anchors work; mobile menu opens, closes and updates aria-expanded.
 - [ ] All six cards show the correct property-specific image, facts and detail URL.
 - [ ] Filters show all, 2–4 guests, 5–8 guests and larger-group categories correctly.
-- [ ] Every property detail route returns the matching house content and photograph.
+- [x] Every property detail route returns the matching house content and photograph.
 - [ ] All outbound village-business links open the official listing in a new tab.
 - [ ] Images have meaningful alt text; lazy loading is enabled below the fold.
 - [ ] Reduced-motion preference is respected.
@@ -15,8 +15,8 @@
 ## Enquiry workflow
 - [ ] Planner-generated enquiry pre-fills the house, dates, guest count and planning notes.
 - [ ] Valid request returns 201 with a reference and stores one record.
-- [ ] Missing name, invalid email, invalid phone, unknown property, invalid date, departure <= arrival and guest count outside 1–12 are rejected.
-- [ ] Selected-house guest count above published capacity is rejected except The Post Office.
+- [x] Missing name, invalid email, invalid phone, unknown property, invalid date, departure <= arrival and guest count outside 1–12 are rejected.
+- [x] Selected-house guest count above published capacity is rejected except The Post Office.
 - [ ] Honeypot submissions do not create a visible enquiry.
 - [ ] Four-per-minute source-IP rate limit is enforced.
 - [ ] Confirmation explicitly says enquiry received, not booking confirmed.
